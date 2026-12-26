@@ -1,0 +1,47 @@
+{
+    "$schema": "../node_modules/wrangler/config-schema.json",
+    "name": "alma-relay",
+    // The worker is alma-relay's, pinned in ../package.json. This file only
+    // holds what is particular to relay.alma.now.
+    "main": "../node_modules/alma-relay/cloudflare/worker.mjs",
+    "compatibility_date": "2026-06-01",
+    // Lets a phone hanging up cancel the request on the desktop.
+    "compatibility_flags": ["enable_request_signal", "request_signal_passthrough"],
+    "durable_objects": {
+        "bindings": [{ "name": "TUNNEL", "class_name": "TunnelDO" }]
+    },
+    "migrations": [{ "tag": "v1", "new_sqlite_classes": ["TunnelDO"] }],
+    "routes": [{ "pattern": "relay.alma.now", "custom_domain": true }],
+    // Secrets (wrangler secret put):
+    //   RELAY_TOKEN_SECRET  shared with the Alma account service; desktops need an Alma account token
+    //   APNS_KEY < AuthKey_XXXX.p8, APNS_KEY_ID, APNS_TEAM_ID   phone notifications
+    //   FCM_SERVICE_ACCOUNT < firebase-adminsdk.json   Android notifications (project alma-1ea26)
+    //   TURN_KEY_ID, TURN_KEY_API_TOKEN   Cloudflare Realtime TURN key "alma-relay" (dashboard → Realtime → TURN Server)
+    "vars": {
+        // Multi-region DO placement: each desktop lands in its nearest macro-region
+        // (apac, enam, wnam, weur) with 1-hop same-region routing, parallel cross-region
+        // fallback (keeping existing `apac:<hash>` tunnels reachable during rollout),
+        // and cross-region 4000 takeover. Set back to "apac" to pin single-region.
+        "LOCATION_HINT": "auto",
+        "DEFAULT_LOCATION_HINT": "apac",
+        // All desktops have registered under hinted tunnels since v1.1.0; skipping
+        // legacy un-hinted `<hash>` DO probes cuts cross-region fallback/evict RPCs
+        // by 25%. Set back to "1" to re-enable legacy probing.
+        "LEGACY_FALLBACK": "0",
+        // Raise protocol-3 per-stream window from 1 MiB to 16 MiB (16x BDP ceiling on
+        // high-RTT links; auto-scales ack eager threshold to 512 KiB = 8x fewer acks,
+        // and Cloudflare QUEUE_MARK to 1 MiB = 4x fewer pull() wakeups).
+        // Set back to "1024" to restore the 1 MiB default.
+        "FLOW_STREAM_WINDOW_KB": "16384",
+        // Raise protocol-2/3 streamed upload body window from 4 MiB to 16 MiB
+        // (4x upload BDP ceiling on high-RTT links). Set back to "4096" to restore default.
+        "FLOW_BODY_WINDOW_KB": "16384",
+        "RELAY_TOKEN_MESSAGE": "Sign in with your Alma account to use this relay",
+        "APNS_TOPIC": "me.yetone.alma",
+        // TURN for the live views is Cloudflare's managed service: the relay mints
+        // short-lived credentials with the key above. (The coturn VPS it replaced,
+        // 104.194.93.45, went dark on 2026-12-22.)
+        "TURN_PROVIDER": "cloudflare"
+    },
+    "observability": { "enabled": true }
+}
