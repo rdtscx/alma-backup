@@ -1,1 +1,196 @@
-[]
+[
+  {
+    "assets": [
+      {
+        "name": "alma-0.4.3100-linux-aarch64.rpm",
+        "size": 294654369,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-aarch64.rpm"
+      },
+      {
+        "name": "alma-0.4.3100-linux-aarch64.rpm.blockmap",
+        "size": 78915,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-aarch64.rpm.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-amd64.deb",
+        "size": 306390704,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-amd64.deb"
+      },
+      {
+        "name": "alma-0.4.3100-linux-amd64.deb.blockmap",
+        "size": 83945,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-amd64.deb.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.AppImage",
+        "size": 260364808,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.AppImage"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.AppImage.blockmap",
+        "size": 69449,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.AppImage.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.deb",
+        "size": 294082672,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.deb"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.deb.blockmap",
+        "size": 81617,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.deb.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.zip",
+        "size": 305469048,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.zip"
+      },
+      {
+        "name": "alma-0.4.3100-linux-arm64.zip.blockmap",
+        "size": 78952,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-arm64.zip.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x64.zip",
+        "size": 319197493,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x64.zip"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x64.zip.blockmap",
+        "size": 84780,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x64.zip.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x86_64.AppImage",
+        "size": 273193464,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x86_64.AppImage"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x86_64.AppImage.blockmap",
+        "size": 73967,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x86_64.AppImage.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x86_64.rpm",
+        "size": 306962982,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x86_64.rpm"
+      },
+      {
+        "name": "alma-0.4.3100-linux-x86_64.rpm.blockmap",
+        "size": 85687,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-linux-x86_64.rpm.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-mac-arm64.dmg",
+        "size": 212453046,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-arm64.dmg"
+      },
+      {
+        "name": "alma-0.4.3100-mac-arm64.dmg.blockmap",
+        "size": 55794,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-arm64.dmg.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-mac-arm64.zip",
+        "size": 268527704,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-arm64.zip"
+      },
+      {
+        "name": "alma-0.4.3100-mac-arm64.zip.blockmap",
+        "size": 70975,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-arm64.zip.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-mac-x64.dmg",
+        "size": 235610291,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-x64.dmg"
+      },
+      {
+        "name": "alma-0.4.3100-mac-x64.dmg.blockmap",
+        "size": 63017,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-x64.dmg.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-mac-x64.zip",
+        "size": 287253833,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-x64.zip"
+      },
+      {
+        "name": "alma-0.4.3100-mac-x64.zip.blockmap",
+        "size": 77203,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-mac-x64.zip.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-win-x64.exe",
+        "size": 224089559,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-win-x64.exe"
+      },
+      {
+        "name": "alma-0.4.3100-win-x64.exe.blockmap",
+        "size": 58876,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-win-x64.exe.blockmap"
+      },
+      {
+        "name": "alma-0.4.3100-win-x64.zip",
+        "size": 330660500,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-win-x64.zip"
+      },
+      {
+        "name": "alma-0.4.3100-win-x64.zip.blockmap",
+        "size": 89812,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-0.4.3100-win-x64.zip.blockmap"
+      },
+      {
+        "name": "alma-server-0.4.3100-linux-arm64.tar.gz",
+        "size": 257778626,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-server-0.4.3100-linux-arm64.tar.gz"
+      },
+      {
+        "name": "alma-server-0.4.3100-linux-x64.tar.gz",
+        "size": 267334485,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/alma-server-0.4.3100-linux-x64.tar.gz"
+      },
+      {
+        "name": "latest-linux-arm64.yml",
+        "size": 1133,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/latest-linux-arm64.yml"
+      },
+      {
+        "name": "latest-linux.yml",
+        "size": 1134,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/latest-linux.yml"
+      },
+      {
+        "name": "latest-mac.yml",
+        "size": 1077,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/latest-mac.yml"
+      },
+      {
+        "name": "latest.yml",
+        "size": 789,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/v0.4.3100/latest.yml"
+      }
+    ],
+    "date": "2026-12-26T17:21:18Z",
+    "name": "Alma v0.4.3100",
+    "tag": "v0.4.3100"
+  },
+  {
+    "assets": [
+      {
+        "name": "Alma-10.70.apk",
+        "size": 77930779,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/android-v10.70/Alma-10.70.apk"
+      },
+      {
+        "name": "Alma-10.70.dm",
+        "size": 15409,
+        "url": "https://github.com/rdtscx/alma-backup/releases/download/android-v10.70/Alma-10.70.dm"
+      }
+    ],
+    "date": "2026-12-26T17:20:15Z",
+    "name": "Alma Android 10.70",
+    "tag": "android-v10.70"
+  }
+]

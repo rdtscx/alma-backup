@@ -108,7 +108,7 @@ def releases(repo):
         assets = r.get('assets') or []
         if not assets: continue
         out.append(dict(tag=r['tag_name'], date=r.get('published_at') or '', assets=assets, body=r.get('body') or ''))
-    out.sort(key=lambda x: vkey(x['tag']), reverse=True)
+    out.sort(key=lambda x: x['date'], reverse=True)
     return out
 
 
