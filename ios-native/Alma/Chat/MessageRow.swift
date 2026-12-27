@@ -500,9 +500,9 @@ private struct UserRow: View {
                         .padding(.horizontal, 15)
                         .padding(.vertical, 10)
                         .personalGlass(RoundedRectangle(cornerRadius: 20, style: .continuous), .light, shadow: false)
+                        .sendRippleLeaf(selectable: true)
                         // Hidden while the composer's words fly into it.
                         .sendFlightTarget(message.sendKey)
-                        .sendRippleLeaf(selectable: true)
                 }
                 if let steerState {
                     SteerDeliveryBadge(state: steerState)

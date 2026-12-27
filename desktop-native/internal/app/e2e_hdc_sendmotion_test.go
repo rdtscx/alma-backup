@@ -3,7 +3,7 @@
 package app
 
 // What a sent message looks like from the press to its own row in the
-// transcript, frame by frame (postmortem/622): one bubble, moving once.
+// transcript, frame by frame (postmortem/629): one bubble, moving once.
 
 import (
 	"encoding/json"
@@ -268,10 +268,10 @@ func (r *hsmRig) smooth(t *testing.T) {
 // message, the reply comes.
 func TestE2EHdcSendMotionTrace(t *testing.T) {
 	r := newHsmRig(t, 8, "Fix the flaky upload test")
-	r.ps.suggestion = "Run the whole suite once more"
+	r.ps.suggestion, r.ps.replies = "Run the whole suite once more", []string{"Open a pull request"}
 	r.tt.Invalidate()
 	r.run(500 * time.Millisecond)
-	if !r.tt.HasText("Run the whole suite once more") {
+	if !r.tt.HasText("Open a pull request") {
 		t.Fatal("no suggestion chip")
 	}
 	r.submit()

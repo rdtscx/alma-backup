@@ -123,6 +123,7 @@ type palGroup struct {
 
 // paletteState is the palette's state on App.
 type paletteState struct {
+	snippets   palSnippetCache
 	open, was  bool
 	openedAt   time.Time
 	focused    bool
@@ -1197,10 +1198,12 @@ func (a *App) paletteRow(c *ui.Context, p *theme.Palette, r palRow, selected boo
 				if _, ok := cur.(string); !ok {
 					l = ""
 				}
-				ui.Text(c, l).FontSize(textXs).LineHeight(lhXs).TextColor(muted.Alpha(0.7)).
-					Padding(1.625, 4.875).Radius(radiusXs).Background(p.Muted.Alpha(0.5)).Shrink(0)
+				palWord(c, p, l, true)
 			default:
-				if sSwitch(c.Key("switch"), p, it.tr, truthy(cur)) {
+				sWords = true
+				hit := sSwitch(c.Key("switch"), p, it.tr, truthy(cur))
+				sWords = false
+				if hit {
 					besideClicked = true
 					a.paletteToggle(it)
 				}
@@ -1233,7 +1236,7 @@ func (a *App) paletteRow(c *ui.Context, p *theme.Palette, r palRow, selected boo
 			ui.Column(c).Grow(1).Shrink(1).Children(func() {
 				ui.Text(c, t.title).TextAlign(ui.Start).FontSize(textSm).LineHeight(lhSm).TextColor(p.Foreground).MaxLines(1).Ellipsis("…")
 				if t.snippet != "" {
-					palSnippet(c, p, t.snippet, strings.TrimSpace(s.query)) // palette_agents.go
+					a.palSnippet(c, p, t.snippet, strings.TrimSpace(s.query)) // palette_agents.go
 				}
 			})
 			palFrom(c, p, t.project)

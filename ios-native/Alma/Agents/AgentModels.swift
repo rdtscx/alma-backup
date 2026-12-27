@@ -1158,6 +1158,12 @@ struct HerdrQueuedMessage: Identifiable, Hashable, Sendable {
     /// its screen (agy's alt+m); Claude Code's are `HerdrQueue.claudeKeys`.
     var sendKeys: [String]
 
+    init(id: String, text: String, sendKeys: [String] = []) {
+        self.id = id
+        self.text = text
+        self.sendKeys = sendKeys
+    }
+
     init?(_ j: JSONValue) {
         guard let id = j["id"]?.string, let text = j["text"]?.string else { return nil }
         self.id = id
@@ -1743,7 +1749,7 @@ struct AgentRestart: Equatable {
 
     static func message(code: String?, detail: String?, name: String) -> String {
         switch code {
-        case "quit_timeout": String(localized: "\(name) wouldn't quit, even when it was killed.")
+        case "quit_timeout": String(localized: "Timed out waiting for \(name) to exit. Check the terminal before retrying.")
         case "start_failed": detail.map { String(localized: "\(name) quit but didn't open again: \($0)") } ?? String(localized: "\(name) quit but didn't open again.")
         case "no_agent_session": String(localized: "\(name) has no session to open again yet.")
         case "unsupported_agent": String(localized: "\(name) can't be restarted from the phone.")

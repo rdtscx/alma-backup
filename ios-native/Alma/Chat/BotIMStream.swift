@@ -464,9 +464,9 @@ struct BotIMRow: View {
                     .lineSpacing(Self.lineSpacing)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
-                    .sendFlightTarget(quoted ? flightKey : nil, bare: true)
                     // The chat's water passes here too, as through its Markdown.
                     .sendRippleLeaf()
+                    .sendFlightTarget(quoted ? flightKey : nil, bare: true)
             }
         }
         .padding(.horizontal, Self.padH)

@@ -692,6 +692,7 @@ fun IosSection(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
+    if (LocalStages.current?.turn() == false) return
     Column(modifier.fillMaxWidth().padding(horizontal = SettingsGrid.pagePadX)) {
         if (header != null) {
             // iOS 26 section headers: headline-sized, sentence case (measured 17pt;

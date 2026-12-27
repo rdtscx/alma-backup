@@ -141,7 +141,7 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 		}
 	}
 	ps.send.note(&st, showsWorking, c.Now()) // hdc_sendmotion.go
-	turnStart := lastUser
+	turnStart := ps.send.asked(&st, lastUser)
 	if ps.statusLine != nil && ps.statusLine.ElapsedMs >= 0 && !ps.elapsedFrom.IsZero() {
 		turnStart = ps.elapsedFrom
 	}
@@ -637,6 +637,7 @@ func (a *App) hdcChatView(c *ui.Context, p *theme.Palette, s *hdcState, ps *hdcP
 							// Leaving, it failed: its words are back in the box.
 							hdcExit(el, k.Leaving, 1, hdcLeaveD, hdcEaseOut)
 						}
+						a.hdcHandedCard(c, p, s, ps)
 						a.hdcQueuedStack(c, p, ps, &st, queued)
 					}
 				})
