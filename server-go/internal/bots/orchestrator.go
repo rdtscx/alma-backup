@@ -894,12 +894,12 @@ func botIDs(bs []BotProfile) []string {
 	return out
 }
 
-// OnUserMessage handles a human message in a Bot Room. It stops every bot
-// still thinking (what they were writing is about the room before this
-// message), resets the room's counters, and wakes the members at once:
-// all of them, or only the ones it names when the router says it is meant
-// for them. Each still decides for itself whether to speak. messageID is
-// the saved message ("": the newest human one with that text).
+// OnUserMessage handles a human message in a Bot Room. It resets the
+// room's counters and wakes the members at once: all of them, or only the
+// ones it is meant for (routeRoomMessage). One still thinking about an
+// earlier word begins again, goes on, or stops (ownerSpokeLocked). Each
+// still decides for itself whether to speak. messageID is the saved
+// message ("": the newest human one with that text).
 func (o *Orchestrator) OnUserMessage(ctx context.Context, threadID, messageID, text string) error {
 	room, err := o.GetRoom(ctx, threadID)
 	if err != nil || room == nil {
@@ -933,49 +933,40 @@ func (o *Orchestrator) OnUserMessage(ctx context.Context, threadID, messageID, t
 			return nil
 		}
 	}
-	if stopped := o.cancelRoomLanes(threadID); stopped > 0 {
-		log.Printf("[Room] owner spoke in %s: stopped %d thinking bot(s)", threadID, stopped)
-	}
 	if host.IsGenerating(threadID) {
 		// A turn on the room thread itself (from before concurrent rooms).
 		host.StopGeneration(threadID)
 	}
-	o.mu.Lock()
-	st := o.roomStateLocked(threadID)
-	st.botTurns = 0
-	st.spoke = nil
-	st.humanAt = time.Now()
-	for _, r := range st.runners {
-		r.held = 0
-	}
-	o.mu.Unlock()
-
 	// Routing is a model call: keep it off a caller that may be short-lived.
 	rctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), roomRouteTimeout+2*time.Second)
 	defer cancel()
 	msg := roomHumanLine(host.RoomLog(rctx, threadID, 8), messageID, text)
 	only := o.routeRoomMessage(rctx, host, room, members, text, msg)
-	if only != nil {
-		if id := msg.ID; id != "" {
-			o.mu.Lock()
-			if st.directed == nil {
-				st.directed = map[string][]string{}
-			}
-			st.directed[id] = only
-			if len(st.directed) > 32 {
-				// Only the newest few matter: older ones are out of every
-				// bot's unread long before.
-				for k := range st.directed {
-					if k != id {
-						delete(st.directed, k)
-						break
-					}
+	stop := roomStopRE.MatchString(roomNoMentions(text, members))
+	o.mu.Lock()
+	st := o.roomStateLocked(threadID)
+	st.botTurns = 0
+	st.spoke = nil
+	st.humanAt = time.Now()
+	stopped, kept := o.ownerSpokeLocked(threadID, members, only, stop)
+	if id := msg.ID; id != "" && only != nil {
+		if st.directed == nil {
+			st.directed = map[string][]string{}
+		}
+		st.directed[id] = only
+		if len(st.directed) > 32 {
+			// Only the newest few matter: older ones are out of every
+			// bot's unread long before.
+			for k := range st.directed {
+				if k != id {
+					delete(st.directed, k)
+					break
 				}
 			}
-			o.mu.Unlock()
 		}
 	}
-	log.Printf("[Room] owner spoke in %s: waking %s", threadID, roomWakeList(members, only))
+	o.mu.Unlock()
+	log.Printf("[Room] owner spoke in %s: waking %s (%d began again, %d go on)", threadID, roomWakeList(members, only), stopped, kept)
 	o.wakeRoomBots(rctx, room, "", only)
 	o.emitRoomChanged(rctx, threadID)
 	return nil

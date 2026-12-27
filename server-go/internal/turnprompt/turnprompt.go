@@ -244,7 +244,7 @@ func Assemble(f *Facts) Prompt {
 		weekday +
 		"\n- Timezone: " +
 		tz +
-		"\nWhen user says \"today/昨天/明天/this year/今年\", you MUST anchor to this date. Never guess or hardcode an old year."
+		"\nWhen user says \"today/yesterday/tomorrow/this year\", you MUST anchor to this date. Never guess or hardcode an old year."
 	systemInfo := "SYSTEM INFO - You are running on " + platformInfo + "." + workspaceInfo + christmas + dateAwareness
 	osName := "Linux"
 	switch f.Platform {
@@ -277,7 +277,7 @@ func Assemble(f *Facts) Prompt {
 			weekday +
 			", " +
 			tz +
-			"). If the user says \"today/今天/今年/latest\", use this date context and do not invent an old year.</reminder>"
+			"). If the user says \"today/this year/latest\", use this date context and do not invent an old year.</reminder>"
 		if f.ACP {
 			return Prompt{SystemPrompt: acpHead(f, osName, scaffold, dateAwareness, ""), DynamicContext: isolatedDynamic, FileMemoryContext: ""}
 		}
@@ -322,7 +322,7 @@ func Assemble(f *Facts) Prompt {
 		weekday +
 		", " +
 		tz +
-		"). If the user says \"today/今天/今年/latest\", use this date context and do not invent an old year.</reminder>" +
+		"). If the user says \"today/this year/latest\", use this date context and do not invent an old year.</reminder>" +
 		moodText +
 		p.ActiveTasksPrompt +
 		p.FileMemoryContext +

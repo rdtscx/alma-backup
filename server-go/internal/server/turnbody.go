@@ -74,6 +74,7 @@ func (e *enteredSends) note(threadID string, frame []byte, entered bool) {
 			FastMode     json.RawMessage `json:"fastMode"`
 			BotID        json.RawMessage `json:"botId"`
 			RoomThreadID json.RawMessage `json:"roomThreadId"`
+			StandIn      json.RawMessage `json:"standInModel"`
 		} `json:"data"`
 	}
 	if json.Unmarshal(frame, &f) != nil {
@@ -105,6 +106,7 @@ func (e *enteredSends) note(threadID string, frame []byte, entered bool) {
 	// G7 (c): opts.source and opts.userMessageMetadata?.cronRunId /
 	// cronAttemptId, as the finish answer reads them.
 	var facts nodebridge.TurnEnteredFacts
+	facts.StandIn = raw(f.Data.StandIn) == true
 	if len(f.Data.Source) > 0 {
 		facts.Source, facts.HasSource = raw(f.Data.Source), true
 	}

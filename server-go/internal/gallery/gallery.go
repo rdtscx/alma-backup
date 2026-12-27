@@ -58,6 +58,9 @@ func RegisterCache(r *router.Registry, dataDir string) {
 		if !ok {
 			return httpx.ErrDefer
 		}
+		if whole := Joined(root, rel); whole != "" {
+			rel = whole
+		}
 		return team.SendStatic(w, r, root, rel, httpx.Common, "public, max-age=86400")
 	})
 }
