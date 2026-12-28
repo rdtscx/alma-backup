@@ -61,11 +61,6 @@ Code blocks have special features:
 - Line numbers (optional)
 - Word wrap (optional)
 
-### Running Code
-Some code blocks can be executed directly:
-- JavaScript/TypeScript in sandbox
-- Shell commands (with permission)
-
 ## Artifacts
 
 When the AI creates artifacts (HTML, React, SVG):

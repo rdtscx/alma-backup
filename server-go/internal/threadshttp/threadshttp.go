@@ -111,6 +111,9 @@ type Service struct {
 	// a thread that exists, with the body's model ("" none): the status and
 	// answer, or why it stays Node's. nil = Node's.
 	CompactManual func(ctx context.Context, threadID, model string) (status int, answer *jsonx.Object, why string)
+	// SnapshotWidget persists an HTML file + companion local assets into the
+	// local cards store for POST /api/threads/:threadId/send-widget.
+	SnapshotWidget func(ctx context.Context, threadID, existingID, filePath, title, desc string, assets []string) (cardID string, version int, finalTitle, finalDesc, rewrittenHTML string, err error)
 	// GoOwned (B26, ALMA_GO_TURNS=1): a Go turn owns the thread's running
 	// generation (Go writes its rows), so GET /api/threads/:id is served
 	// here while it generates. nil = such a read defers to Node.
@@ -343,10 +346,6 @@ func writeTx(ctx context.Context, db *sql.DB, fn func(tx *sql.Tx) error) error {
 		return errDefer
 	}
 	defer conn.Close()
-	if _, err := conn.ExecContext(ctx, `PRAGMA foreign_keys = ON`); err != nil {
-		return errDefer
-	}
-	defer conn.ExecContext(context.Background(), `PRAGMA foreign_keys = OFF`) //nolint:errcheck
 	tx, err := conn.BeginTx(ctx, nil)
 	if err != nil {
 		return errDefer

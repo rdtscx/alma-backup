@@ -32,7 +32,7 @@ type sbState struct {
 	// The thread lists' sliding selections (mg_glide.go), one a mode: the
 	// modes cross-fade, built together. glideIn is the one whose list is
 	// building its rows.
-	glide, gtdGlide, projGlide navGlide
+	glide, gtdGlide, projGlide, smartGlide navGlide
 	glideIn                    *navGlide
 
 	// width is settings.ui.sidebarWidth (200–500); resizing drags it.
@@ -97,6 +97,9 @@ type sbState struct {
 	gtdMenuLast sbGtdMenuState
 	gtdMenuPres presence
 	settingsVer int
+
+	// Smart classification mode (sidebar_smart.go).
+	smart sbSmartState
 
 	// Menus and confirms.
 	menu       *sbMenuState
@@ -246,6 +249,19 @@ func (a *App) sbInit() {
 		}
 		if i >= 0 && i < len(a.sb.gtdItems) {
 			return a.sb.gtdItems[i].key
+		}
+		return i
+	}
+	s.smart.list.KeepOffset = true
+	s.smart.list.Key = func(i int) any {
+		if lead := a.sb.smart.lead; lead > 0 {
+			if i == 0 {
+				return "sb-smart-top"
+			}
+			i -= lead
+		}
+		if i >= 0 && i < len(a.sb.smart.items) {
+			return a.sb.smart.items[i].key
 		}
 		return i
 	}
@@ -1004,8 +1020,11 @@ func (a *App) sbFreePinSlot() int {
 }
 
 // sbNavigateRelative is app:nextThread / app:previousThread (Ctrl+Tab):
-// through the visible list with wrap-around.
+// through the visible list with wrap-around, agents too.
 func (a *App) sbNavigateRelative(dir int) {
+	if a.ux3Step(dir) { // ux3_jump.go
+		return
+	}
 	vis := a.sbVisible()
 	if len(vis) == 0 {
 		return
