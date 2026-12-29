@@ -1323,13 +1323,38 @@ enum HerdrMedia {
     static let extensions: Set<String> = ["png", "jpg", "jpeg", "gif", "webp", "heic"]
 
     /// What RemoteImage fetches for an image the chat refers to: the
-    /// backend's own `/api/herdr/image/…` URL, or a file on the Mac.
-    static func url(for ref: String) -> String {
+    /// backend's own `/api/herdr/image/…` URL, or a file on the computer the
+    /// chat runs on. `machine` is that computer as herdr-core names it, nil
+    /// for the one the phone is connected to (postmortem/798).
+    static func url(for ref: String, machine: String?) -> String {
         if ref.hasPrefix("/api/") { return ref }
+        if let machine, !machine.isEmpty, ref.hasPrefix("/") {
+            return path("/api/herdr/machine/read", [("machine", machine), ("path", ref)])
+        }
+        return path("/api/herdr/file", [("path", ref)])
+    }
+
+    /// What to show when the chat's computer has no such picture: one sent
+    /// from a phone before uploads went there is still on the computer the
+    /// phone was connected to. Only for uploads: any other file of the same
+    /// path there is another picture.
+    static func fallback(for ref: String, machine: String?) -> [String] {
+        let far = url(for: ref, machine: machine), near = url(for: ref, machine: nil)
+        return far != near && ref.contains("/alma/herdr/uploads/") ? [near] : []
+    }
+
+    /// Where a file for a chat goes: `machine` as in `url(for:machine:)`.
+    static func uploadPath(_ query: [(String, String)], machine: String?) -> String {
+        path("/api/herdr/upload", query + (machine.flatMap { $0.isEmpty ? nil : [("machine", $0)] } ?? []))
+    }
+
+    /// The server reads "+" as a space, and URLComponents leaves it as it is.
+    private static func path(_ path: String, _ query: [(String, String)]) -> String {
         var c = URLComponents()
-        c.path = "/api/herdr/file"
-        c.queryItems = [URLQueryItem(name: "path", value: ref)]
-        return c.string ?? ref
+        c.path = path
+        if !query.isEmpty { c.queryItems = query.map { URLQueryItem(name: $0.0, value: $0.1) } }
+        c.percentEncodedQuery = c.percentEncodedQuery?.replacingOccurrences(of: "+", with: "%2B")
+        return c.string ?? path
     }
 
     /// Absolute image paths mentioned in a piece of text, for showing the

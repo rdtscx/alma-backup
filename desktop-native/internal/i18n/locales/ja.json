@@ -364,7 +364,7 @@
         "askAnything": "何でも聞いてください — @ でファイル、/ でコマンド",
         "expandComposer": "入力欄を広げる",
         "collapseComposer": "入力欄を元に戻す",
-        "moreOptions": "その他のオプション",
+        "addMenu": "ファイルの追加など",
         "scheduledSend": {
             "menu": "予約送信…",
             "title": "予約送信",
@@ -1259,6 +1259,7 @@
         },
         "generalGroups": {
             "models": "モデル",
+            "permissions": "ツールの権限",
             "behavior": "動作",
             "system": "システム"
         },
@@ -1750,6 +1751,9 @@
             "acpIdleTimeoutMinutes": "ACPエージェントのアイドル終了時間",
             "acpIdleTimeoutDesc": "次のメッセージで、対応するエージェントはセッションを再開します",
             "acpMaxIdleSessions": "保持するアイドルACPエージェント数",
+            "codexEphemeralChats": "チャットで一時的なCodexセッションを使う",
+            "codexEphemeralDesc": "Codex（ACP）は~/.codex/sessionsに記録を残さず、チャットはAlmaに残ります。codex-acp 2.17以降が必要です",
+            "codexEphemeralScheduled": "スケジュールタスクで一時的なCodexセッションを使う",
             "imageOffloadAt": "リクエストに残す画像数",
             "imageOffloadDesc": "リクエスト内の画像がこの数に達すると、古い半分をファイルパスとして送ります。0 = しない",
             "showTokenUsage": "トークン使用量を表示",
@@ -2024,6 +2028,14 @@
         },
         "mobileRelay": {
             "title": "リモートアクセス",
+            "signIn": {
+                "away": "外出先のスマホからこのコンピュータに接続できません。",
+                "soon": "期限を過ぎると、外出先のスマホから接続できなくなります。",
+                "key": "リレーがこのコンピュータのキーを拒否しました",
+                "expiring": "リモートアクセスのサインインは{{date}}に期限が切れます",
+                "expired": "リモートアクセスのサインインの期限が切れました",
+                "refused": "リレーがこのコンピュータのサインインを拒否しました"
+            },
             "description": "リレー経由で接続するため、ポートを開ける必要はありません。",
             "relayConnection": "リレー接続",
             "deviceName": "デバイス名",
@@ -2400,6 +2412,10 @@
             "nextTurn": {
                 "label": "次のターン",
                 "description": "開いているスレッドを次のプロンプトへ、最後のあとは末尾へスクロール"
+            },
+            "retryTurn": {
+                "label": "中断したターンを再試行",
+                "description": "途中で切れたターンをもう一度実行し、完了済みの手順があれば続きから進める"
             },
             "regenerateTitle": {
                 "label": "タイトルを再生成",

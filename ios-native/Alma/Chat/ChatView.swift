@@ -103,6 +103,8 @@ struct ChatView: View {
     /// The wake a finger leaves as it slides over the conversation.
     @State private var touchRipples = TouchRipples()
     @State private var composerFrame: CGRect = .zero
+    /// How far up a question over the composer may reach.
+    @State private var questionRoom = QuestionRoom()
     /// DEBUG stand-in for the software keyboard (DevFlags.fakeKeyboard).
     @State private var devKeyboard: CGFloat = 0
     /// A docked keyboard holds up the foot of the window (KeyboardDocked),
@@ -775,6 +777,7 @@ struct ChatView: View {
                 .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { insets in
                     listController.safeArea = insets
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY.rounded() } action: { questionRoom.ceiling = $0 }
         }
         .background(Theme.Personal.page.ignoresSafeArea())
         .overlay {
@@ -978,6 +981,9 @@ struct ChatView: View {
                 // What this chat waits on, to Allow or Deny (Discord: fan).
                 ComposerApprovals(threadId: model.threadId, personal: personalChat)
                     .padding(.horizontal, Theme.Spacing.gutter)
+                // And what it asks.
+                ComposerQuestions(threadId: model.threadId, personal: personalChat, room: questionRoom)
+                    .padding(.horizontal, Theme.Spacing.gutter)
                 // Sunk (a negative gap), the composer rests on a shallower safe
                 // area (below) with nothing under it.
                 ComposerView(model: model, bottomGap: max(0, composerBottomGap), placeholder: isLead ? Lead.placeholder : nil,
@@ -985,12 +991,17 @@ struct ChatView: View {
                              permission: toolMode.map { mode in
                                  (mode, { ComposerPermissionButton.rows(mode, pick: pickToolMode) })
                              })
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { composerFrame = $0 }
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: {
+                        composerFrame = $0
+                        questionRoom.floor = $0.minY
+                    }
             }
+            .coordinateSpace(.named(ComposerQuestions.column))
             .animation(Lead.enter, value: lead.showsStrip)
             .animation(Lead.enter, value: legion.shows)
             .animation(Lead.enter, value: model.thread?.scheduledSend)
             .animation(Lead.enter, value: app.composerApprovals(threadId: model.threadId, personal: personalChat).map(\.requestId))
+            .animation(Lead.enter, value: app.composerQuestions(threadId: model.threadId, personal: personalChat).map(\.requestId))
             .readableColumn()
             // On the band, not the scroll view: there the band's fade
             // is drawn over it and dims its lower half.

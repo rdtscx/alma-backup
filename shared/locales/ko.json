@@ -365,7 +365,7 @@
         "askAnything": "무엇이든 물어보세요 — @로 파일, /로 명령",
         "expandComposer": "Composer 펼치기",
         "collapseComposer": "Composer 접기",
-        "moreOptions": "옵션 더 보기",
+        "addMenu": "파일 추가 및 기타",
         "scheduledSend": {
             "menu": "보내기 예약…",
             "title": "보내기 예약",
@@ -1160,6 +1160,7 @@
         },
         "generalGroups": {
             "models": "모델",
+            "permissions": "도구 권한",
             "behavior": "동작",
             "system": "시스템"
         },
@@ -1772,6 +1773,9 @@
             "acpIdleTimeoutMinutes": "ACP 에이전트 유휴 시간 제한",
             "acpIdleTimeoutDesc": "다음 메시지를 보내면, 지원하는 에이전트는 세션을 이어가요",
             "acpMaxIdleSessions": "유지할 유휴 ACP 에이전트 수",
+            "codexEphemeralChats": "채팅에서 임시 Codex 세션 사용",
+            "codexEphemeralDesc": "Codex(ACP)가 ~/.codex/sessions에 기록을 남기지 않고, 채팅은 Alma에 남아요. codex-acp 2.17 이상이 필요해요",
+            "codexEphemeralScheduled": "예약 작업에서 임시 Codex 세션 사용",
             "imageOffloadAt": "Request에 유지할 이미지 수",
             "imageOffloadDesc": "채팅의 request에 이미지가 이만큼 쌓이면 오래된 절반은 파일 경로로 보내요. 0 = 안 함",
             "showTokenUsage": "토큰 사용량 표시",
@@ -2046,6 +2050,14 @@
         },
         "mobileRelay": {
             "title": "원격 접속",
+            "signIn": {
+                "away": "밖에서는 휴대폰으로 이 컴퓨터에 연결할 수 없어요.",
+                "soon": "만료되면 밖에서 휴대폰으로 이 컴퓨터에 연결할 수 없어요.",
+                "key": "Relay가 이 컴퓨터의 키를 거부했어요",
+                "expiring": "원격 접속 로그인이 {{date}}에 만료돼요",
+                "expired": "원격 접속 로그인이 만료됐어요",
+                "refused": "Relay가 이 컴퓨터의 로그인을 거부했어요"
+            },
             "description": "Relay를 거쳐 연결하므로 포트를 열 필요가 없어요.",
             "relayConnection": "Relay 연결",
             "deviceName": "기기 이름",
@@ -2422,6 +2434,10 @@
             "nextTurn": {
                 "label": "다음 Turn",
                 "description": "열린 채팅에서 다음 프롬프트로 스크롤하고, 마지막 프롬프트를 지나면 맨 끝으로 가요"
+            },
+            "retryTurn": {
+                "label": "중단된 Turn 다시 시도",
+                "description": "도중에 끊긴 Turn을 다시 실행하고, 끝난 단계가 있으면 이어서 진행해요"
             },
             "regenerateTitle": {
                 "label": "제목 다시 생성",

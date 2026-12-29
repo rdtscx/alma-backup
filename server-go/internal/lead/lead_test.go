@@ -416,6 +416,11 @@ func (h fakeHerdr) Start(_ context.Context, body *jsonx.Object) (string, error) 
 		f.panes = append(f.panes, Pane{ID: "w1:p99", Agent: agent, AgentStatus: "blocked"})
 		return "", errors.New("that chat is waiting on the user; answer it first, or open a new chat")
 	}
+	if body.Val("title") == "Trust" {
+		// Another new chat opened meanwhile: only the message names this one.
+		f.panes = append(f.panes, Pane{ID: "hc:t41", Agent: agent, AgentStatus: "idle"}, Pane{ID: "hc:t42", Agent: agent, AgentStatus: "blocked"})
+		return "", errors.New("not_started: the agent didn't start on it. Look at that chat (`alma herdr read --pane hc:t42`): the task may still be sitting in its input box")
+	}
 	if p := str(body.Val("pane")); p != "" {
 		return p, nil
 	}
@@ -633,6 +638,13 @@ func TestBlockedNewChatNeedsUser(t *testing.T) {
 	r.svc.Sweep(r.ctx)
 	l := must(r.svc.Links(r.ctx, obj(t, `{"ref":"alma:lead1"}`)))
 	expectAt(t, l, map[string]any{"children.0.state": "needs_you"})
+}
+
+func TestNewChatNamedInBackticks(t *testing.T) {
+	r := newRig(t)
+	must(r.svc.StartLead(r.ctx, obj(t, `{"ref":"alma:lead1"}`)))
+	c := must(r.svc.Spawn(r.ctx, obj(t, `{"lead":"alma:lead1","agent":"codex","title":"Trust","brief":"b"}`)))
+	expectAt(t, c, map[string]any{"ref": "herdr:hc:t42", "n": 1})
 }
 
 func TestSendHerdrRefusedMidTurn(t *testing.T) {

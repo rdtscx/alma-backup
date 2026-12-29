@@ -941,7 +941,7 @@ export class LeadService {
             const o = r.body as { result?: { pane_id?: string }; error?: { message?: string } } | null;
             if (o?.result?.pane_id) return o.result.pane_id;
             const msg = o?.error?.message ?? `HTTP ${r.status}`;
-            const m = /--pane (\S+)/.exec(msg);
+            const m = /--pane ([^\s`]+)/.exec(msg);
             if (m) return m[1];
             throw new LeadError(r.status >= 400 ? r.status : 502, `${computer.label}: ${msg}`);
         }
@@ -956,7 +956,7 @@ export class LeadService {
             const msg = err instanceof Error ? err.message : String(err);
             // A chat that opened but stopped at its trust or sign-in screen is
             // still the thread: it needs the user.
-            const m = /--pane (\S+)/.exec(msg);
+            const m = /--pane ([^\s`]+)/.exec(msg);
             if (m) return m[1];
             const opened = [...(this.snapPanes()?.entries() ?? [])].filter(([id, p]) => !before.has(id) && (!p.agent || p.agent === body.agent));
             if (opened.length === 1) return opened[0][0];

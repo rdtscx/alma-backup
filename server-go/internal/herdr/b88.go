@@ -1106,7 +1106,7 @@ func (s *Service) restartAgentRoute(w http.ResponseWriter, r *http.Request, body
 					s.Runtime.Sources.Readers.ClearPaneHealth(pane)
 				}
 				if s.Runtime.Sleep != nil {
-					s.Runtime.Sleep.Wake(pane, -1)
+					s.Runtime.SleepOf(pane).Wake(pane, -1)
 				}
 			}
 			run.session, run.err = h.restartAgentWithOptions(pane, then, fallbackAgent, fallbackSession, permMode)
@@ -1161,7 +1161,7 @@ func (s *Service) permissionModeRoute(w http.ResponseWriter, r *http.Request, bo
 		return nil
 	}
 	if s.Runtime != nil && s.Runtime.Sleep != nil {
-		updated, err := s.Runtime.Sleep.SetPermissionMode(pane, mode)
+		updated, err := s.Runtime.SleepOf(pane).SetPermissionMode(pane, mode)
 		if err != nil {
 			return hubFailed(w, r, err)
 		}

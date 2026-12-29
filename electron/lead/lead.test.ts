@@ -188,6 +188,11 @@ function fakeHost() {
                     panes.push({ pane_id: 'w1:p99', agent: body.agent ?? 'claude', agent_status: 'blocked' });
                     throw new Error('that chat is waiting on the user; answer it first, or open a new chat');
                 }
+                if (body.title === 'Trust') {
+                    // Another new chat opened meanwhile: only the message names this one.
+                    panes.push({ pane_id: 'hc:t41', agent: body.agent ?? 'claude', agent_status: 'idle' }, { pane_id: 'hc:t42', agent: body.agent ?? 'claude', agent_status: 'blocked' });
+                    throw new Error("not_started: the agent didn't start on it. Look at that chat (`alma herdr read --pane hc:t42`): the task may still be sitting in its input box");
+                }
                 if (body.pane) return { pane_id: body.pane, workspace_id: 'w1', agent: 'claude', reused: true, cwd: '/' } as never;
                 const pane_id = `w1:p${++nextId}`;
                 panes.push({ pane_id, agent: body.agent ?? 'claude', agent_status: 'idle', turn_title: body.title, cwd: body.cwd });
@@ -522,6 +527,13 @@ describe('LeadService', () => {
         expect(c).toMatchObject({ ref: 'herdr:w1:p99', n: 1 });
         await svc.sweep();
         expect((svc.links({ ref: 'alma:lead1' }) as { children: { state: string }[] }).children[0].state).toBe('needs_you');
+    });
+
+    it('takes the pane a refusal names in backticks', async () => {
+        const { svc } = make();
+        svc.startLead({ ref: 'alma:lead1' });
+        const c = await svc.spawn({ lead: 'alma:lead1', agent: 'codex', title: 'Trust', brief: 'b' });
+        expect(c).toMatchObject({ ref: 'herdr:hc:t42', n: 1 });
     });
 
     it('sends a herdr thread a follow-up and refuses one mid-turn', async () => {

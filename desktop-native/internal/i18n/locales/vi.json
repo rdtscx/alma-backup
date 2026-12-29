@@ -318,6 +318,7 @@
             "emptyHint": "Chưa cất gì. Nhấn {{key}} khi có tin nhắn trong ô nhập để cất nó."
         },
         "continueTurnMessage": "Tiếp tục",
+        "responseInterrupted": "Phản hồi bị gián đoạn. Nội dung ở trên có thể chưa đầy đủ; hãy gửi tin nhắn khác để tiếp tục.",
         "enterToContinue": "Nhấn Enter để tiếp tục, hoặc gõ tin nhắn",
         "loadSlow": "Vẫn đang tải cuộc trò chuyện này…",
         "loadFailed": "Không thể tải cuộc trò chuyện này",
@@ -362,7 +363,7 @@
         "askAnything": "Hỏi bất cứ điều gì — @ để chọn tệp, / để dùng lệnh",
         "expandComposer": "Mở rộng ô tin nhắn",
         "collapseComposer": "Thu gọn ô tin nhắn",
-        "moreOptions": "Tuỳ chọn khác",
+        "addMenu": "Thêm tệp và hơn nữa",
         "scheduledSend": {
             "menu": "Hẹn giờ gửi…",
             "title": "Hẹn giờ gửi",
@@ -1156,6 +1157,7 @@
         },
         "generalGroups": {
             "models": "Mô hình",
+            "permissions": "Quyền công cụ",
             "behavior": "Hành vi",
             "system": "Hệ thống"
         },
@@ -1768,6 +1770,9 @@
             "acpIdleTimeoutMinutes": "Thời gian chờ nhàn rỗi của agent ACP",
             "acpIdleTimeoutDesc": "Tin nhắn tiếp theo sẽ nối lại phiên nếu agent hỗ trợ",
             "acpMaxIdleSessions": "Số agent ACP nhàn rỗi được giữ",
+            "codexEphemeralChats": "Dùng phiên Codex tạm thời trong trò chuyện",
+            "codexEphemeralDesc": "Codex (ACP) không lưu gì trong ~/.codex/sessions; cuộc trò chuyện vẫn ở trong Alma. Cần codex-acp 2.17 trở lên",
+            "codexEphemeralScheduled": "Dùng phiên Codex tạm thời trong tác vụ đã lên lịch",
             "imageOffloadAt": "Số ảnh giữ lại trong một yêu cầu",
             "imageOffloadDesc": "Khi yêu cầu trò chuyện chứa nhiều ảnh đến mức này, một nửa số ảnh cũ nhất sẽ được gửi dưới dạng đường dẫn tệp. 0 = không bao giờ",
             "showTokenUsage": "Hiển thị mức dùng token",
@@ -2042,6 +2047,14 @@
         },
         "mobileRelay": {
             "title": "Truy cập từ xa",
+            "signIn": {
+                "away": "Khi ra ngoài, điện thoại của bạn không kết nối được với máy tính này.",
+                "soon": "Sau đó, khi ra ngoài điện thoại sẽ không kết nối được với máy tính này.",
+                "key": "Relay từ chối khoá của máy tính này",
+                "expiring": "Phiên đăng nhập truy cập từ xa hết hạn vào {{date}}",
+                "expired": "Phiên đăng nhập truy cập từ xa đã hết hạn",
+                "refused": "Relay từ chối đăng nhập của máy tính này"
+            },
             "description": "Kết nối qua relay nên không cần mở cổng.",
             "relayConnection": "Kết nối relay",
             "deviceName": "Tên thiết bị",
@@ -2418,6 +2431,10 @@
             "nextTurn": {
                 "label": "Lượt tiếp theo",
                 "description": "Cuộn cuộc trò chuyện đang mở tới lời nhắc tiếp theo, hoặc qua cuối tới hết"
+            },
+            "retryTurn": {
+                "label": "Thử lại lượt bị gián đoạn",
+                "description": "Chạy lại lượt bị ngắt giữa chừng, tiếp tục từ các bước đã xong"
             },
             "regenerateTitle": {
                 "label": "Tạo lại tiêu đề",

@@ -1901,7 +1901,7 @@ func (s *Service) Spawn(ctx context.Context, b *jsonx.Object) (*jsonx.Object, er
 	return s.view(ctx, child), nil
 }
 
-var paneInMsg = lazyre.New(`--pane ([^` + jsWS + `]+)`)
+var paneInMsg = lazyre.New(`--pane ([^` + jsWS + `\x60]+)`)
 
 func (s *Service) home() string {
 	if s.o.Home != "" {

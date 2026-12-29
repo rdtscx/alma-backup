@@ -88,6 +88,8 @@ type CoreSource struct {
 	Claude   *CoreClaude
 	Sessions *CoreSessions
 	Status   *CoreStatus
+	// Far is the sleeping chats of the other computers hc is connected to.
+	Far *FarSleep
 
 	mu sync.Mutex
 	// machines: the other machines hc is connected to, in the order first seen.
@@ -174,6 +176,7 @@ func NewCoreSource(client CoreCaller, opts CoreSourceOptions) *CoreSource {
 	if s.exec == nil {
 		s.exec = s.hcExec
 	}
+	s.Far = newFarSleep(s.exec, s.now, s.async)
 	label := func(address string, labels *jsonx.Object) {
 		s.async(func() {
 			_, _ = s.client.Call("terminal.label", obj("terminal", address, "labels", labels), 3*time.Second)
@@ -361,6 +364,20 @@ func (s *CoreSource) hcExec(machine, line string, timeoutS int) (MachineResult, 
 // MachineExec runs a shell line on another machine through hc (a
 // project's logo is read there this way).
 func (s *CoreSource) MachineExec() MachineExec { return s.exec }
+
+// anotherComputer is whether hc's machine name is another computer: not one
+// of wsl, this computer's distros (on Windows, once machine.list named it).
+func (s *CoreSource) anotherComputer(name string, wsl map[string]bool) bool {
+	if wsl[name] {
+		return false
+	}
+	if !s.opts.Windows {
+		return true
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.machinesListed[name]
+}
 
 // IsWslMachine is isWslMachine: whether hc's machine name is a WSL
 // distro, this computer's own.
@@ -608,6 +625,7 @@ func (s *CoreSource) Snapshot() (*jsonx.Object, error) {
 	s.notePermissionModes(terminals)
 	s.lookAtMachines(terminals)
 	wsl := s.noteWslMachines(terminals)
+	s.Far.Look(terminals, s.Claude.AgentOf, func(name string) bool { return s.anotherComputer(name, wsl) })
 	s.Status.NoticeTitles(terminals)
 	s.Status.DropLeftStatus(terminals)
 	s.Sessions.FindSessions(terminals)
