@@ -275,6 +275,15 @@
             "unsupported": "{{model}} には Fast モードがありません"
         },
         "branchFailed": "ブランチを作成できませんでした",
+        "postBack": {
+            "send": "「{{title}}」に送る",
+            "sendPlain": "元の会話に送る",
+            "sent": "「{{title}}」に送りました",
+            "sentPlain": "元の会話に送りました",
+            "busy": "会話が処理中です。少し待ってからもう一度お試しください",
+            "gone": "会話は削除されています",
+            "failed": "返信を送れませんでした"
+        },
         "forkCommand": {
             "description": "最新のメッセージまでをコピーした新しいチャットに分岐します"
         },
@@ -586,6 +595,9 @@
             "submitDenyReason": "拒否理由を送信",
             "alwaysAllowChat": "このチャットでは常に許可",
             "revoked": "このチャットは再びツールの許可を確認します",
+            "askDetail": "ツールの実行前に確認します",
+            "autoDetail": "危険なコマンドだけ確認します",
+            "bypassDetail": "このチャットでは確認しません",
             "reasonRule": "この種のコマンドは、ファイルの削除や上書き、リポジトリの変更、ソフトウェアのインストールを行う可能性があります。",
             "reasonUnchecked": "Alma はこのコマンドを自動でチェックできなかった（ツールモデル未設定、またはチェックの失敗）ため、先に確認しています。",
             "riskLow": "低リスク",
@@ -1607,6 +1619,7 @@
             "openLogFolder": "ログフォルダを開く",
             "permissionRequest": {
                 "autoApprove": "すべてのツールリクエストを自動承認",
+                "defaultMode": "デフォルトの権限モード",
                 "highRiskOnly": "高リスクのコマンドのみ確認"
             },
             "analytics": {
@@ -1672,6 +1685,8 @@
             "acpProviderDesc": "Codex CLI や Gemini CLI など、設定済みの ACP provider を使います。",
             "manageProviders": "Providers を管理",
             "editor": "ワークスペースを開くアプリ",
+            "editorChoose": "アプリを選択…",
+            "editorNotApp": "{{name}} は開けるアプリではありません",
             "noAcpProviders": "ACP provider はまだ設定されていません。"
         },
         "channels": {
@@ -2671,7 +2686,11 @@
             "emptyHint": "エージェントに「毎朝 9 時に受信箱を要約して」のように頼むと作成されます。",
             "deleteTitle": "このスケジュールタスクを削除しますか？",
             "deleteDesc": "今後は実行されません。作成済みのスレッドは残ります。",
-            "postToThread": "結果を会話に投稿",
+            "chat": "会話",
+            "chatNew": "実行ごとに新しい会話",
+            "chatOwn": "すべての実行を同じ会話で",
+            "chatPick": "会話を選択…",
+            "chatCurrent": "現在の会話",
             "move": "別の会話に移動",
             "moveEmpty": "会話がありません",
             "moveSearch": "会話を検索",

@@ -64,6 +64,8 @@ final class AppModel {
     private(set) var pendingQuestions: [PendingQuestion] = []
     /// Tool calls (a Bash command, say) waiting on the user's OK, newest last.
     private(set) var pendingApprovals: [PendingApproval] = []
+    /// What Alma's own chats may do without asking.
+    let toolModes = ToolModes()
     /// One refresh of each pending list in flight at a time: a trigger that
     /// lands meanwhile asks for one more round, and the `show` / `resolved`
     /// frames that arrive meanwhile are kept to replay over the fetched
@@ -865,6 +867,7 @@ final class AppModel {
         approvalSocket = nil
         pendingQuestions = []
         pendingApprovals = []
+        toolModes.clear()
         return Task {
             await s?.stop()
             await q?.stop()
@@ -2640,6 +2643,8 @@ final class AppModel {
         case .resolved(let rid):
             if refreshingQuestions { questionEventsDuringRefresh.append(e) }
             pendingQuestions.removeAll { $0.requestId == rid }
+        case .mode:
+            break
         }
     }
 
@@ -2650,7 +2655,7 @@ final class AppModel {
             if let i = list.firstIndex(where: { $0.requestId == q.requestId }) { list[i] = q } else { list.append(q) }
         case .resolved(let rid):
             list.removeAll { $0.requestId == rid }
-        case .connected:
+        case .connected, .mode:
             break
         }
     }
@@ -2736,6 +2741,7 @@ final class AppModel {
         switch e {
         case .connected:
             Task { await refreshPendingApprovals() }
+            toolModes.connected()
         case .show(let json):
             if refreshingApprovals { approvalEventsDuringRefresh.append(e) }
             guard let a = PendingApproval(json) else { return }
@@ -2743,6 +2749,10 @@ final class AppModel {
         case .resolved(let rid):
             if refreshingApprovals { approvalEventsDuringRefresh.append(e) }
             pendingApprovals.removeAll { $0.requestId == rid }
+        case .mode(let id, let mode):
+            guard let mode = ToolMode(rawValue: mode) else { return }
+            // No chat: the default of them all.
+            if id.isEmpty { toolModes.heardDefault(mode) } else { toolModes.heard(id, mode) }
         }
     }
 
@@ -2753,7 +2763,7 @@ final class AppModel {
             if let i = list.firstIndex(where: { $0.requestId == a.requestId }) { list[i] = a } else { list.append(a) }
         case .resolved(let rid):
             list.removeAll { $0.requestId == rid }
-        case .connected:
+        case .connected, .mode:
             break
         }
     }

@@ -273,6 +273,15 @@
       "unsupported": "{{model}} Fast modu yok"
     },
     "branchFailed": "Branch oluşturulamıyor",
+    "postBack": {
+      "send": "“{{title}}” sohbetine gönder",
+      "sendPlain": "Ait olduğu sohbete gönder",
+      "sent": "“{{title}}” sohbetine gönderildi",
+      "sentPlain": "Ait olduğu sohbete gönderildi",
+      "busy": "Sohbet meşgul, birazdan yeniden deneyin",
+      "gone": "Sohbet silinmiş",
+      "failed": "Yanıt gönderilemedi"
+    },
     "forkCommand": {
       "description": "Son mesajından yeni chat fork et"
     },
@@ -628,6 +637,9 @@
       "submitDenyReason": "Reddetme nedenini gönder",
       "alwaysAllowChat": "Bu sohbette izin ver",
       "revoked": "Bu sohbet araçları tekrar kullanmadan önce sorar",
+      "askDetail": "Araçlar çalışmadan önce sorar",
+      "autoDetail": "Yalnızca tehlikeli komutlar sorar",
+      "bypassDetail": "Bu sohbette hiçbir şey sormaz",
       "reasonRule": "Bu tür komutlar dosyaları silebilir veya üzerine yazabilir, deposunu değiştirebilir veya yazılım yükleyebilir.",
       "reasonUnchecked": "Alma bu komutu kontrol edemedi (araç modeli yok veya kontrol başarısız oldu), bu yüzden önce sorar.",
       "riskLow": "Düşük risk",
@@ -1492,6 +1504,7 @@
       "openLogFolder": "Kayıt Klasörünü aç",
       "permissionRequest": {
         "autoApprove": "Tüm araç isteklerini otomatik onayla",
+        "defaultMode": "Varsayılan izin modu",
         "highRiskOnly": "Sadece yüksek riskli komutlar için sor"
       },
       "analytics": {
@@ -1574,6 +1587,8 @@
       "acpProviderDesc": "Codex CLI veya Gemini CLI gibi yapılandırılmış bir ACP sağlayıcı kullan.",
       "manageProviders": "Sağlayıcıları Yönet",
       "editor": "Çalışma Alanlarını Burada Aç",
+      "editorChoose": "Uygulama seç…",
+      "editorNotApp": "{{name}} açılabilir bir uygulama değil",
       "noAcpProviders": "Henüz ACP sağlayıcı yapılandırılmadı."
     },
     "agents": {
@@ -2690,7 +2705,11 @@
       "emptyHint": "Ajanı bir zamanda bir şeyler yapması için isteyin, örneğin \"her sabah 9'da gelen kutusunu özetle\".",
       "deleteTitle": "Bu planlanmış görevi silmek istiyor musunuz?",
       "deleteDesc": "Yeniden çalışmayacak. Zaten yazdığı sohbetler kalır.",
-      "postToThread": "Sonucu sohbette paylaş",
+      "chat": "Sohbet",
+      "chatNew": "Her çalıştırmada yeni sohbet",
+      "chatOwn": "Tüm çalıştırmalar aynı sohbette",
+      "chatPick": "Sohbet seç…",
+      "chatCurrent": "Şu anki sohbet",
       "move": "Başka bir sohbete taşı",
       "moveEmpty": "Hiç sohbet yok",
       "moveSearch": "Sohbetlerde ara",

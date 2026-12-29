@@ -273,6 +273,15 @@
             "unsupported": "{{model}} 沒有 Fast 模式"
         },
         "branchFailed": "無法建立分支",
+        "postBack": {
+            "send": "傳送到「{{title}}」",
+            "sendPlain": "傳送到目標對話",
+            "sent": "已傳送到「{{title}}」",
+            "sentPlain": "已傳送到目標對話",
+            "busy": "目標對話正忙，請稍後再試",
+            "gone": "目標對話已被刪除",
+            "failed": "無法傳送這則回覆"
+        },
         "forkCommand": {
             "description": "從最新一則訊息分出一個新對話，原對話不變"
         },
@@ -626,6 +635,9 @@
             "submitDenyReason": "提交拒絕原因",
             "alwaysAllowChat": "在此對話中始終允許",
             "revoked": "此對話會重新詢問工具權限",
+            "askDetail": "工具執行前先問你",
+            "autoDetail": "只有危險指令才問你",
+            "bypassDetail": "這個對話裡不再詢問",
             "reasonRule": "這類指令可能刪除或覆蓋檔案、改動程式碼儲存庫或安裝軟體。",
             "reasonUnchecked": "Alma 沒能自動檢查這條指令（未設定工具模型或檢查失敗），所以先問你。",
             "riskLow": "低風險",
@@ -1503,6 +1515,7 @@
             "openLogFolder": "開啟日誌資料夾",
             "permissionRequest": {
                 "autoApprove": "自動批准所有工具請求",
+                "defaultMode": "預設權限模式",
                 "highRiskOnly": "只在高危指令時詢問"
             },
             "analytics": {
@@ -1568,6 +1581,8 @@
             "acpProviderDesc": "使用已設定的 ACP provider，例如 Codex CLI 或 Gemini CLI。",
             "manageProviders": "管理 Providers",
             "editor": "用以下應用程式開啟工作區",
+            "editorChoose": "選擇應用程式…",
+            "editorNotApp": "{{name}} 不是可以打開的應用程式",
             "noAcpProviders": "還沒有設定 ACP provider。"
         },
         "agents": {
@@ -2684,7 +2699,11 @@
             "emptyHint": "讓 Agent 按計畫做事即可建立，例如「每天早上 9 點總結我的收件匣」。",
             "deleteTitle": "刪除這個排程任務？",
             "deleteDesc": "它不會再執行。已經寫出的對話會保留。",
-            "postToThread": "結果發到對話",
+            "chat": "對話",
+            "chatNew": "每次新建對話",
+            "chatOwn": "一直用同一個對話",
+            "chatPick": "選擇對話…",
+            "chatCurrent": "目前的對話",
             "move": "移到其他對話",
             "moveEmpty": "沒有對話",
             "moveSearch": "搜尋對話",

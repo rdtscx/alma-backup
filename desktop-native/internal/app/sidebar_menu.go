@@ -44,7 +44,7 @@ func (a *App) sbOpenMenu(id string, x, y float32) {
 	a.sb.menu = &sbMenuState{threadID: id, x: x, y: y}
 	a.sb.subOpen = ""
 	a.armedDelete = ""
-	a.cgLoad(a.client) // one given on a phone or in another window
+	a.cgLoad(a.client, id) // one given on a phone or in another window
 }
 
 const (
@@ -638,9 +638,16 @@ func (a *App) sbPick(c *ui.Context, row ui.Element, id string, key any, rows ite
 	}
 }
 
+// sbIsCron reports whether t is a routine's run the person never wrote in:
+// not a chat to archive, snooze or group.
 func sbIsCron(t *api.Thread) bool {
-	return sbThreadMeta(t).IsCron
+	m := sbThreadMeta(t)
+	return m.IsCron && !m.CronFollowUp
 }
+
+// sbIsRun reports whether a routine started t, written in or not: never
+// settled by itself, a lead, shared with the team or the main chat.
+func sbIsRun(t *api.Thread) bool { return sbThreadMeta(t).IsCron }
 
 // sbShareWithTeam is ShareWithTeamMenuItem's toggle.
 func (a *App) sbShareWithTeam(id string, share bool) {

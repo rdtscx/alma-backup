@@ -148,6 +148,15 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             List {
+                // First, seen as Settings opens (X: @KoKoQwQ46).
+                if app.pairing != nil {
+                    Section {
+                        NavigationLink("Quota left") { QuotaPage() }
+                            .accessibilityIdentifier("settings.quota")
+                        NavigationLink("Usage") { UsagePage() }
+                            .accessibilityIdentifier("settings.usage")
+                    }
+                }
                 Section {
                     ForEach(app.pairings) { p in
                         Button {
@@ -302,10 +311,6 @@ struct SettingsView: View {
                                     : String(localized: "\(app.bots.bots.count) bots · \(app.bots.rooms.count) rooms"))
                             }
                         }
-                        NavigationLink("Quota left") { QuotaPage() }
-                            .accessibilityIdentifier("settings.quota")
-                        NavigationLink("Usage") { UsagePage() }
-                            .accessibilityIdentifier("settings.usage")
                         NavigationLink {
                             SharedPagesSettings()
                         } label: {
@@ -318,6 +323,7 @@ struct SettingsView: View {
                         }
                         .accessibilityIdentifier("settings.sharedPages")
                         BackgroundModelRow(kind: .tool)
+                        DefaultToolModeRow()
                     }
                     Section {
                         ChatSortPicker(layout: .projects, title: String(localized: "Projects"))
@@ -541,6 +547,7 @@ struct SettingsView: View {
             await update
             _ = await sleep
         }
+        .modifier(ToolModeRefresh(id: app.api == nil ? nil : ToolModes.newChat))
         // Restarts when a device is added, forgotten or switched to.
         .task(id: app.pairings.map(\.id) + [app.pairing?.id ?? ""]) { await watchPresence() }
         // No `.preferredColorScheme` here: the window's override (Appearance)

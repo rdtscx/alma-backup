@@ -559,8 +559,9 @@ func (s *Service) list(w http.ResponseWriter, r *http.Request, _ []byte, _ bool)
 				return err
 			}
 			// includeCron=true (alma threads --cron): the cron-run threads
-			// too, so a plugin can find their ids (Discord: Lutra.x).
-			if !cron || q["includeCron"] == "true" {
+			// too, so a plugin can find their ids (Discord: Lutra.x). A run
+			// the person wrote in is a chat of theirs: always listed.
+			if !cron || q["includeCron"] == "true" || jsonx.Truthy(metaField(t, "cronFollowUp")) {
 				out = append(out, t)
 			}
 		}

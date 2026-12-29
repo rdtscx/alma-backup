@@ -674,13 +674,13 @@ struct ThreadsView: View {
     }
 
     /// Whether a Lead's chats are folded under it in the list.
-    private func leadFolded(_ id: String) -> Bool { leadFlips[id] ?? app.foldLeadThreads }
+    private func leadFolded(_ id: String, isLead: Bool) -> Bool { leadFlips[id] ?? (isLead && app.foldLeadThreads) }
 
     /// `items` with each folded Lead's chats left out; a search lists every
     /// match, with no fold to flip.
     private func foldLeads(_ items: [ThreadGrouping.NestedThread], openId: String?, keep: Set<String>) -> [ThreadGrouping.NestedThread] {
         if searching { return items.map { var n = $0; n.kids = 0; return n } }
-        return ThreadGrouping.foldLeads(items, isFolded: leadFolded, openId: openId, keep: keep)
+        return ThreadGrouping.foldLeads(items, isFolded: { leadFolded($0.thread.id, isLead: $0.isLead) }, openId: openId, keep: keep)
     }
 
     /// Off the main list: a background run nobody favorited or pinned.
@@ -2280,7 +2280,7 @@ struct ThreadsView: View {
     private func line(_ r: ThreadGrouping.GroupedRow, place: String, tail: ChatLine.Tail) -> ThreadListLine {
         switch r {
         case let .header(g, count, isCollapsed): .group(g, count: count, collapsed: isCollapsed, place: place)
-        case let .thread(n, indent): .chat(ChatLine(thread: n.thread, place: place, tail: tail, unread: isUnread(n.thread), depth: n.depth + indent, kids: n.kids))
+        case let .thread(n, indent): .chat(ChatLine(thread: n.thread, place: place, tail: tail, unread: isUnread(n.thread), depth: n.depth + indent, kids: n.kids, isLead: n.isLead))
         }
     }
 
@@ -2410,7 +2410,7 @@ struct ThreadsView: View {
         let picked = openId != nil && openId == open
         let look = LineLook(picked: picked, picking: chat.flatMap { c in picking.map { $0.contains(c.thread.id) } },
                             later: chat.map { later[$0.thread.id] != nil } ?? false,
-                            kidsFolded: chat.map { $0.kids > 0 && leadFolded($0.thread.id) } ?? false,
+                            kidsFolded: chat.map { $0.kids > 0 && leadFolded($0.thread.id, isLead: $0.isLead) } ?? false,
                             layout: layout, split: split, today: today, pickMenu: chat.flatMap { pickMenu($0.thread.id) })
         // Every closure below keeps what it names, and naming this page keeps
         // a copy of all of it: once a row, not once a button (postmortem/523).
@@ -2554,7 +2554,7 @@ struct ThreadsView: View {
                             unread: c.unread, working: app.isThreadWorking(t), waiting: app.waitingKind(for: t.id))
                 if c.kids > 0 && look.picking == nil {
                     LeadFoldToggle(kids: c.kids, folded: look.kidsFolded) {
-                        withAnimation(Motion.snappy) { page.it.leadFlips[t.id] = !page.it.leadFolded(t.id) }
+                        withAnimation(Motion.snappy) { page.it.leadFlips[t.id] = !page.it.leadFolded(t.id, isLead: c.isLead) }
                     }
                 }
             }

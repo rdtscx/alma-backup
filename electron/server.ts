@@ -477,7 +477,7 @@ const openaiNetworkFetch = wrapFetchWithOpenAIStreamFix(networkFetch);
  */
 const isOpenAIImageModelId = (modelId: string): boolean => /^(?:chatgpt-image|gpt-image)/i.test(modelId.slice(modelId.lastIndexOf('/') + 1));
 import { parseStoredSettings } from './services/storedSettings';
-import { ThreadAutoArchiver, AUTO_ARCHIVE_CANDIDATES_SQL, autoArchiveDays, revivePatch, type AutoArchiveCandidate } from './thread-auto-archive';
+import { ThreadAutoArchiver, AUTO_ARCHIVE_CANDIDATES_SQL, autoArchiveDays, followUpPatch, revivePatch, type AutoArchiveCandidate } from './thread-auto-archive';
 import { withSessionHeaders } from './custom-session-headers';
 import { withCustomUserAgent } from './services/customUserAgent';
 import { applyLeadStatusCascade, leadArchivePatch, normalizedGtdStatus, wouldCreateLeadCycle, type LeadCascadeStore } from './lead-status-cascade';
@@ -3546,9 +3546,9 @@ function isCronThread(t: { title: string; metadata: any }): boolean {
     return !!(t.metadata as any)?.isCron || t.title.startsWith('⏰ Cron:');
 }
 
-/** Kept out of the thread list: cron runs and herdr follow-ups. */
+/** Kept out of the thread list: cron runs the person never wrote in, and herdr follow-ups. */
 function isListHidden(t: { title: string; metadata: any }): boolean {
-    return isCronThread(t) || isHerdrFollowUpThread(t);
+    return (isCronThread(t) && !(t.metadata as any)?.cronFollowUp) || isHerdrFollowUpThread(t);
 }
 
 // Go server bridge (server-go/): read once, and kept out of every child
@@ -25363,6 +25363,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             { ...messageOriginMetadata(userMessageMetadata), steering: true, steeringState: 'queued' },
             (savedMessage, byGo) => {
                 this.broadcastThreadSync('message_added', this.enrichMessageForBroadcast(savedMessage));
+                this.listSteeredRun(threadId, userMessageMetadata);
                 const queued = this.pendingSteeringMessages.get(threadId) ?? [];
                 queued.push({ id: messageId, role: userMessage.role, parts: userMessage.parts });
                 this.pendingSteeringMessages.set(threadId, queued);
@@ -25414,6 +25415,7 @@ Write it in the same language as the user's message (or the agent's reply if the
             metadata: { ...messageOriginMetadata(userMessageMetadata), steering: true, steeringState: 'queued' },
         });
         this.broadcastThreadSync('message_added', this.enrichMessageForBroadcast(savedMessage));
+        this.listSteeredRun(threadId, userMessageMetadata);
 
         // Model copy keeps the original parts so attachments stay inline.
         const queued = this.pendingSteeringMessages.get(threadId) ?? [];
@@ -25421,6 +25423,15 @@ Write it in the same language as the user's message (or the agent's reply if the
         this.pendingSteeringMessages.set(threadId, queued);
         console.log(`[Steering] queued user message for in-flight generation on thread ${threadId} (${queued.length} pending)`);
         return true;
+    }
+
+    /** followUpPatch for a message that joins the turn at work: a routine's run the person steers is listed too. */
+    private listSteeredRun(threadId: string, userMessageMetadata?: Record<string, unknown>): void {
+        if (userMessageMetadata?.automated) return;
+        const patch = followUpPatch(databaseService.getThreadById(threadId)?.metadata, null);
+        if (!patch) return;
+        databaseService.updateThread(threadId, { metadata: patch }, { skipUpdatedAt: true });
+        this.broadcastThreadSync('thread_updated', databaseService.getThreadById(threadId));
     }
 
     /**
@@ -28427,8 +28438,12 @@ ${memoryList}`;
         const threadWithMessages = databaseService.getThreadWithMessages(threadId);
         if (savedUserMessageId && threadWithMessages) {
             // A message sent in an archived chat brings it back (by hand or
-            // auto-archived alike): metadata only, under the event below.
-            const revive = revivePatch(threadWithMessages.metadata);
+            // auto-archived alike), and one marked Done is open again:
+            // metadata only, under the event below.
+            const back = revivePatch(threadWithMessages.metadata);
+            // A send with a source is a routine's own prompt, a channel's or
+            // an automation's, not the person's in the app.
+            const revive = opts?.source ? back : followUpPatch(threadWithMessages.metadata, back);
             if (revive) databaseService.updateThread(threadId, { metadata: revive }, { skipUpdatedAt: true });
             // Small metadata event only: the sidebar otherwise kept the old
             // participation time until reload. Never send a message snapshot.

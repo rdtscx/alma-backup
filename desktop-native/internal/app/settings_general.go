@@ -125,6 +125,7 @@ func (a *App) settingsGeneral(c *ui.Context, p *theme.Palette) {
 				T("settings.general.permissionRequest.autoApprove", "Auto-approve all tool requests"),
 				T("settings.generalShort.autoApprove", "Tools run without asking"), false)
 			if !s.on("security.autoApproveToolRequests") {
+				a.cmpPermDefaultRow(c, p) // composer_perm.go: the mode of chats without one of their own
 				s.toggleRow(c, p, "settings-general-high-risk-only", "security.askOnlyForHighRiskCommands",
 					T("settings.general.permissionRequest.highRiskOnly", "Ask only for high-risk commands"),
 					T("settings.generalShort.highRiskOnly", "Commands the tool model rates low or medium risk run without asking"), false)
@@ -389,6 +390,14 @@ func (a *App) generalCodingAgent(c *ui.Context, p *theme.Palette) {
 	a2Mark(c, p, "settings-general-editor", sRow(c.Key("editor"), p, T("settings.codingAgent.editor", "Open workspaces in"), "", func() { // ux17_editor.go
 		cur, _ := a.edFavorite()
 		if v, ok := s.rowSelect(c, p, "editor", cur, edOptions()); ok {
+			if v == edChoose {
+				win := s.win
+				if win == nil {
+					win = a.win
+				}
+				a.edPick(win, nil)
+				return
+			}
 			artPrefSet(edPref, v)
 		}
 	}))

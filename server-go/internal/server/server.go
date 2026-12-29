@@ -87,6 +87,7 @@ import (
 	"github.com/yetone/alma/server-go/internal/herdrsock"
 	"github.com/yetone/alma/server-go/internal/hooks"
 	"github.com/yetone/alma/server-go/internal/httpx"
+	"github.com/yetone/alma/server-go/internal/iabchrome"
 	"github.com/yetone/alma/server-go/internal/iabhost"
 	"github.com/yetone/alma/server-go/internal/iabstate"
 	"github.com/yetone/alma/server-go/internal/idempotent"
@@ -299,6 +300,7 @@ type Server struct {
 	Questions     *userquestion.Dispatcher        // the AskUserQuestion cards; nil while Node holds them
 	Approvals     *toolapproval.Dispatcher        // the tool approval cards and grants; nil while Node holds them
 	Iab           *iabhost.Hub                    // the native app's in-app browser host (B66); nil while Node owns it
+	browser       *iabchrome.Browser              // the server's own browser (server_browser.go); nil: none
 	TeamWS        *teamws.Hub                     // /ws/team while Node is idle (G23)
 	termWS        *terminal.WS
 	herdrRem      *herdrremote.Service // /api/herdr-remote/ (its HTTP route is in the registry; the socket is matched below)
@@ -443,6 +445,8 @@ func New(cfg Config) *Server {
 	if s.Registry.Enabled(pip.Group) {                                                                               // G164: the PiP stack is Go's
 		cfg.Child.Env = append(cfg.Child.Env, pipGoKey+"=1")
 	}
+
+	cfg.Child.Env = serverBrowserChildEnv(cfg.Child.Env, serverBrowserOn(s.Registry, cfg.Child.Env))
 
 	// G24: the activity recorder is Go's on a lazy native launch.
 	s.recGo.on = recorderInGo(s.Registry, cfg.Child.Env)
@@ -842,6 +846,8 @@ func New(cfg Config) *Server {
 			}
 			return s.Iab
 		}
+		// Where the Browser* tools go: that host, else the server's own browser.
+		tr.Browser = s.turnBrowser
 		// The Bun sandbox, once its routes made it (below), for the native run_script.
 		tr.Bun = func() turns.BunHost {
 			if s.Bun == nil {
@@ -2032,6 +2038,11 @@ func New(cfg Config) *Server {
 			if s.Approvals != nil && !toolapproval.AutoApproveOn(previous) && toolapproval.AutoApproveOn(current) {
 				s.Approvals.ApproveWaiting()
 			}
+			// The default permission mode counts in every chat without one of
+			// its own (toolapproval's mode.go).
+			if s.Approvals != nil && toolapproval.DefaultModeOf(previous) != toolapproval.DefaultModeOf(current) {
+				s.Approvals.DefaultModeSet()
+			}
 		}
 	}
 	if s.Providers != nil {
@@ -2269,7 +2280,13 @@ func New(cfg Config) *Server {
 	s.Webhooks.Register(r)
 	(&vitals.Service{}).Register(r)
 	if r.Enabled(iabhost.Group) {
+		s.browser = s.newServerBrowser(cfg.DataDir)
+		var local iabhost.LocalBrowser
+		if s.browser != nil {
+			local = s.browser
+		}
 		s.Iab = iabhost.New(iabhost.Config{
+			Local:    local,
 			DB:       s.DB,
 			Settings: s.Settings.Stored,
 			Client:   func() *http.Client { return providers.GlobalClient(s.DB) },
@@ -2428,8 +2445,10 @@ func New(cfg Config) *Server {
 					push := func(ctx context.Context, typ string, data any) error {
 						return s.Threads.Broadcast(ctx, typ, json.RawMessage(jsonx.Marshal(data)), nil)
 					}
-					notify := func(_ context.Context, threadID, messageID string) error {
-						s.replyNotify(threadID, messageID, "")
+					notify := func(ctx context.Context, threadID, messageID string) error {
+						if !cronops.Silent(ctx) {
+							s.replyNotify(threadID, messageID, "")
+						}
 						return nil
 					}
 					return ths.CronPost(ctx, threadID, text, meta, replyTo, cards, push, notify)
@@ -3090,6 +3109,7 @@ func (s *Server) stopServices(budget time.Duration) {
 	stop("recorder", s.recorderClose)     // G24: the recorder's last writes land before the database closes
 	stop("pip", s.pipClose)               // G164: the PiP pump and its daemon client
 	stop("self-update", s.selfUpdateStop) // G182
+	stop("browser", s.serverBrowserClose) // the server's own browser writes its cookies and goes
 	if s.ACP != nil {
 		stop("acp", s.ACP.CleanupAll) // cleanupAllSessions: no agent outlives the app
 	}

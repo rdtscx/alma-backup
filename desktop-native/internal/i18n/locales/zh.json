@@ -275,6 +275,15 @@
             "unsupported": "{{model}} 没有 Fast 模式"
         },
         "branchFailed": "无法创建分支",
+        "postBack": {
+            "send": "发到「{{title}}」",
+            "sendPlain": "发到目标会话",
+            "sent": "已发到「{{title}}」",
+            "sentPlain": "已发到目标会话",
+            "busy": "目标会话正忙，请稍后再试",
+            "gone": "目标会话已被删除",
+            "failed": "没能发送这条回复"
+        },
         "forkCommand": {
             "description": "从最新一条消息分出一个新对话，原对话不变"
         },
@@ -630,6 +639,9 @@
             "submitDenyReason": "提交拒绝原因",
             "alwaysAllowChat": "在此对话中始终允许",
             "revoked": "此对话会重新询问工具权限",
+            "askDetail": "工具运行前先问你",
+            "autoDetail": "只有危险命令才问你",
+            "bypassDetail": "这个对话里不再询问",
             "reasonRule": "这类命令可能删除或覆盖文件、改动代码仓库或安装软件。",
             "reasonUnchecked": "Alma 没能自动检查这条命令（未设置工具模型或检查失败），所以先问你。",
             "riskLow": "低风险",
@@ -1510,6 +1522,7 @@
             "openLogFolder": "打开日志文件夹",
             "permissionRequest": {
                 "autoApprove": "自动批准所有工具请求",
+                "defaultMode": "默认权限模式",
                 "highRiskOnly": "只在高危命令时询问"
             },
             "analytics": {
@@ -1575,6 +1588,8 @@
             "acpProviderDesc": "使用已配置的 ACP provider，例如 Codex CLI 或 Gemini CLI。",
             "manageProviders": "管理 Providers",
             "editor": "用以下应用打开工作区",
+            "editorChoose": "选择应用…",
+            "editorNotApp": "{{name}} 不是可以打开的应用",
             "noAcpProviders": "还没有配置 ACP provider。"
         },
         "agents": {
@@ -2691,7 +2706,11 @@
             "emptyHint": "让 Agent 按计划做事即可创建，例如“每天早上 9 点总结我的收件箱”。",
             "deleteTitle": "删除这个定时任务？",
             "deleteDesc": "它不会再运行。已经写出的对话会保留。",
-            "postToThread": "结果发到对话",
+            "chat": "对话",
+            "chatNew": "每次新建对话",
+            "chatOwn": "一直用同一个对话",
+            "chatPick": "选择对话…",
+            "chatCurrent": "当前的对话",
             "move": "移到其他对话",
             "moveEmpty": "没有对话",
             "moveSearch": "搜索对话",

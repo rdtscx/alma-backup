@@ -238,6 +238,12 @@ private fun SettingsRoot(
             Modifier.fillMaxSize().glassSource().verticalScroll(rememberScrollState())
                 .padding(top = SettingsGrid.sheetTop + SettingsGrid.navBarH + SettingsGrid.rootTop).iosBottomSafeArea(),
         ) {
+            // First, seen as Settings opens (X: @KoKoQwQ46).
+            if (app.api != null) IosSection {
+                Labeled("Quota left", "", disclosure = true) { push(SettingsPage.QUOTA) }
+                Labeled("Usage", "", separator = false, disclosure = true) { push(SettingsPage.USAGE) }
+            }
+
             IosSection(
                 header = if (pairings.size > 1) "Your devices" else "Your device",
                 footer = if (pairings.size > 1) "Notifications arrive from all of them; tapping one opens its device." else null,
@@ -384,15 +390,20 @@ private fun SettingsRoot(
                     }
                     Labeled("Bots & Rooms", summary, separator = app.api != null, disclosure = true) { push(SettingsPage.BOTS) }
                 }
-                if (app.api != null) Labeled("Quota left", "", disclosure = true) { push(SettingsPage.QUOTA) }
-                if (app.api != null) Labeled("Usage", "", disclosure = true) { push(SettingsPage.USAGE) }
                 if (app.api != null) {
                     val sharedCount = me.yetone.alma.chat.CardShareStore.sharesFor(app.pairing?.id).size
                     Labeled("Shared web pages", if (sharedCount > 0) "$sharedCount" else "", Sys.secondaryLabel, disclosure = true) {
                         push(SettingsPage.SHARED_PAGES)
                     }
                 }
-                if (app.api != null) BackgroundModelRow(app, BackgroundModel.Tool) { push(SettingsPage.MODEL + it.name) }
+                me.yetone.alma.chat.ToolModeRefresh(app, me.yetone.alma.chat.ToolModes.NEW_CHAT)
+                val defaultMode = me.yetone.alma.chat.defaultToolModeShown(app)
+                if (app.api != null) BackgroundModelRow(app, BackgroundModel.Tool, separator = defaultMode != null) { push(SettingsPage.MODEL + it.name) }
+                defaultMode?.let { now ->
+                    MenuRow("Default permission mode", now.label, me.yetone.alma.chat.ToolMode.entries.map { m ->
+                        MenuItem(m.label, m.symbol, checked = m == now) { me.yetone.alma.chat.pickDefaultToolMode(app, m) }
+                    }, separator = false)
+                }
             }
 
             IosSection(header = "Appearance") {

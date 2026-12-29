@@ -275,6 +275,15 @@
             "unsupported": "{{model}} 모델에는 Fast 모드가 없어요"
         },
         "branchFailed": "브랜치를 만들지 못했어요",
+        "postBack": {
+            "send": "“{{title}}”(으)로 보내기",
+            "sendPlain": "원래 대화로 보내기",
+            "sent": "“{{title}}”(으)로 보냈어요",
+            "sentPlain": "원래 대화로 보냈어요",
+            "busy": "대화가 진행 중이에요. 잠시 후 다시 시도해 주세요",
+            "gone": "대화가 삭제되었어요",
+            "failed": "답변을 보내지 못했어요"
+        },
         "forkCommand": {
             "description": "최신 메시지에서 이 채팅을 새 채팅으로 분기해요"
         },
@@ -631,6 +640,9 @@
             "submitDenyReason": "거부 이유 제출",
             "alwaysAllowChat": "이 채팅에서 허용",
             "revoked": "이제 이 채팅에서 툴을 쓰기 전에 다시 물어봐요",
+            "askDetail": "도구를 실행하기 전에 묻습니다",
+            "autoDetail": "위험한 명령만 묻습니다",
+            "bypassDetail": "이 대화에서는 묻지 않습니다",
             "reasonRule": "이런 명령은 파일을 삭제하거나 덮어쓰고, 저장소를 변경하거나, 소프트웨어를 설치할 수 있어요.",
             "reasonUnchecked": "Alma가 이 명령을 확인하지 못해서(툴 모델이 없거나 확인에 실패함) 먼저 물어봐요.",
             "riskLow": "위험 낮음",
@@ -1512,6 +1524,7 @@
             "openLogFolder": "로그 폴더 열기",
             "permissionRequest": {
                 "autoApprove": "모든 툴 요청 자동 승인",
+                "defaultMode": "기본 권한 모드",
                 "highRiskOnly": "위험도가 높은 명령만 확인"
             },
             "analytics": {
@@ -1577,6 +1590,8 @@
             "acpProviderDesc": "Codex CLI나 Gemini CLI처럼 설정된 ACP provider를 써요.",
             "manageProviders": "Provider 관리",
             "editor": "워크스페이스를 열 앱",
+            "editorChoose": "앱 선택…",
+            "editorNotApp": "{{name}}은(는) 열 수 있는 앱이 아니에요",
             "noAcpProviders": "아직 설정된 ACP provider가 없어요."
         },
         "agents": {
@@ -2693,7 +2708,11 @@
             "emptyHint": "\"매일 아침 9시에 받은 편지함을 요약해 줘\"처럼 에이전트에게 정해진 시간에 할 일을 부탁하세요.",
             "deleteTitle": "이 예약 작업을 삭제할까요?",
             "deleteDesc": "다시 실행되지 않아요. 이미 작성한 채팅은 남아요.",
-            "postToThread": "채팅에 결과 올리기",
+            "chat": "채팅",
+            "chatNew": "실행할 때마다 새 채팅",
+            "chatOwn": "모든 실행을 한 채팅에서",
+            "chatPick": "채팅 선택…",
+            "chatCurrent": "현재 채팅",
             "move": "다른 채팅으로 이동",
             "moveEmpty": "채팅이 없어요",
             "moveSearch": "채팅 검색",

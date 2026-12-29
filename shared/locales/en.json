@@ -275,6 +275,15 @@
             "unsupported": "{{model}} has no Fast mode"
         },
         "branchFailed": "Couldn't create the branch",
+        "postBack": {
+            "send": "Send to “{{title}}”",
+            "sendPlain": "Send to its conversation",
+            "sent": "Sent to “{{title}}”",
+            "sentPlain": "Sent to its conversation",
+            "busy": "The conversation is busy, try again in a moment",
+            "gone": "The conversation was deleted",
+            "failed": "Couldn’t send the reply"
+        },
         "forkCommand": {
             "description": "Fork this chat into a new one from its latest message"
         },
@@ -631,6 +640,9 @@
             "submitDenyReason": "Submit Deny Reason",
             "alwaysAllowChat": "Allow in This Chat",
             "revoked": "This chat asks before using tools again",
+            "askDetail": "Tools ask before they run",
+            "autoDetail": "Only dangerous commands ask",
+            "bypassDetail": "Nothing asks in this chat",
             "reasonRule": "Commands like this can delete or overwrite files, change the repository, or install software.",
             "reasonUnchecked": "Alma couldn't check this command (no tool model, or the check failed), so it asks first.",
             "riskLow": "Low risk",
@@ -1512,6 +1524,7 @@
             "openLogFolder": "Open log folder",
             "permissionRequest": {
                 "autoApprove": "Auto-approve all tool requests",
+                "defaultMode": "Default permission mode",
                 "highRiskOnly": "Ask only for high-risk commands"
             },
             "analytics": {
@@ -1577,6 +1590,8 @@
             "acpProviderDesc": "Use a configured ACP provider such as Codex CLI or Gemini CLI.",
             "manageProviders": "Manage providers",
             "editor": "Open workspaces in",
+            "editorChoose": "Choose app…",
+            "editorNotApp": "{{name}} isn't an app that can be opened",
             "noAcpProviders": "No ACP providers configured yet."
         },
         "agents": {
@@ -2693,7 +2708,11 @@
             "emptyHint": "Ask the agent to do something on a schedule, such as \"every morning at 9, summarize my inbox\".",
             "deleteTitle": "Delete this scheduled task?",
             "deleteDesc": "It won't run again. Chats it already wrote stay.",
-            "postToThread": "Post the result in the chat",
+            "chat": "Chat",
+            "chatNew": "New chat for each run",
+            "chatOwn": "One chat for all runs",
+            "chatPick": "Choose a chat…",
+            "chatCurrent": "Current chat",
             "move": "Move to another chat",
             "moveEmpty": "No chats",
             "moveSearch": "Search chats",

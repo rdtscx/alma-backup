@@ -1744,6 +1744,10 @@
 "lead.sort.recent" = "最近活躍";
 "lead.archived" = "已封存（%lld）";
 "lead.unarchive" = "取消封存";
+"lead.delete" = "刪除…";
+"lead.delete.title" = "刪除「%@」？";
+"lead.delete.alma" = "此對話將移到「最近刪除」，30 天內可以恢復。";
+"lead.delete.agent" = "代理程式會退出，這個對話會從 Alma 裡移除，封存和歷史工作階段裡也不再保留。";
 "lead.failed" = "沒能修改 Lead";
 "lead.unsupported" = "這台電腦上的 Alma 還沒有 Lead。更新 Alma 後再試。";
 "lead.goal" = "目標";
@@ -2605,3 +2609,15 @@
 "Delete Category" = "刪除分類";
 "Move to Uncategorized" = "移至未分類";
 "Grouping" = "分組方式";
+"Send to “%@”" = "傳送到「%@」";
+"Send to its conversation" = "傳送到目標對話";
+"Sent to “%@”" = "已傳送到「%@」";
+"Sent to its conversation" = "已傳送到目標對話";
+"The conversation is busy, try again in a moment" = "目標對話正忙，請稍後再試";
+"The conversation was deleted" = "目標對話已被刪除";
+"Couldn't send the reply" = "無法傳送這則回覆";
+"Sending…" = "正在傳送…";
+"Tools ask before they run" = "工具執行前先問你";
+"Only dangerous commands ask" = "只有危險指令才問你";
+"Nothing asks in this chat" = "這個對話裡不再詢問";
+"Default permission mode" = "預設權限模式";

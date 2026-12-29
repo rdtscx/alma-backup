@@ -303,7 +303,7 @@ func (s *Server) reviveBotDM(ctx context.Context, id string) {
 	}
 	var st sql.NullString
 	if db.QueryRowContext(ctx, `SELECT json_extract("metadata", '$.gtdStatus') FROM "chat_threads" WHERE "id" = ? AND json_valid("metadata")`, id).Scan(&st) == nil && st.String == "archived" {
-		s.botThreads.ReviveOnSend(ctx, id)
+		s.botThreads.ReviveOnSend(ctx, id, false)
 	}
 }
 

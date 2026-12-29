@@ -225,6 +225,13 @@ struct ChatView: View {
                 .pickerStyle(.menu)
                 .disabled(!app.status.isOnline)
             }
+            if let mode = toolMode {
+                Picker(selection: Binding(get: { mode }, set: { pickToolMode($0) })) {
+                    ForEach(ToolMode.allCases) { Text($0.label).tag($0) }
+                } label: { Label("Permission mode", systemImage: mode.symbol) }
+                .pickerStyle(.menu)
+                .disabled(!app.status.isOnline)
+            }
             if app.settings.shows(.scheduledSend) {
                 Button { scheduleShown = true } label: { Label("Schedule a Send…", systemImage: "clock") }
                     .disabled(!app.status.isOnline || model.thread == nil)
@@ -288,6 +295,10 @@ struct ChatView: View {
                                         subtitle: projectChoices.first { $0.id == current }?.displayName,
                                         disabled: !online, children: choices))
         }
+        if let mode = toolMode {
+            items.append(AttachMenuItem(title: String(localized: "Permission mode"), image: mode.symbol, subtitle: mode.label,
+                                        disabled: !online, children: ComposerPermissionButton.rows(mode, pick: pickToolMode)))
+        }
         if app.settings.shows(.scheduledSend) {
             items.append(AttachMenuItem(title: String(localized: "Schedule a Send…"), image: "clock", disabled: !online || model.thread == nil) {
                 scheduleShown = true
@@ -309,6 +320,24 @@ struct ChatView: View {
         items.append(AttachMenuItem(title: String(localized: "lead.handoff.menu", defaultValue: "Hand Off…"), image: "arrowshape.turn.up.right",
                                     disabled: !online || leadContext == nil) { handOffShown = true })
         return items
+    }
+
+    /// The chat asked about in ToolModes: one with no row yet has no id there.
+    private var toolModeKey: String { model.thread == nil && model.draftId != nil ? ToolModes.newChat : model.threadId }
+    /// nil where there is nothing to pick: no tool here would ask, or the
+    /// computer's Alma has no modes.
+    private var toolMode: ToolMode? {
+        guard app.settings.shows(.permissionMode), !model.isSideDraft, let chat = app.toolModes.chats[toolModeKey], chat.asks else { return nil }
+        return toolModeKey == ToolModes.newChat ? model.startMode ?? chat.mode : chat.mode
+    }
+    private func pickToolMode(_ mode: ToolMode) {
+        Haptics.impact(.medium)
+        guard toolModeKey != ToolModes.newChat else { return model.startMode = mode }
+        guard let api = app.api else { return }
+        let id = model.threadId
+        Task { [app, model] in
+            do { try await app.toolModes.set(id, mode, api: api) } catch { model.report(error.localizedDescription) }
+        }
     }
 
     private var projectChoices: [Workspace] {
@@ -801,6 +830,7 @@ struct ChatView: View {
             ScrollStress.startIfAsked()
             #endif
         }
+        .modifier(ToolModeRefresh(id: model.isSideDraft ? nil : toolModeKey))
         .task(id: landingKey) {
             guard model.loaded, !model.messages.isEmpty else { return }
             let fromNotification = app.landOnAnswerThreadId == model.threadId
@@ -951,7 +981,10 @@ struct ChatView: View {
                 // Sunk (a negative gap), the composer rests on a shallower safe
                 // area (below) with nothing under it.
                 ComposerView(model: model, bottomGap: max(0, composerBottomGap), placeholder: isLead ? Lead.placeholder : nil,
-                             more: personalChat ? nil : { composerMoreItems() })
+                             more: personalChat ? nil : { composerMoreItems() },
+                             permission: toolMode.map { mode in
+                                 (mode, { ComposerPermissionButton.rows(mode, pick: pickToolMode) })
+                             })
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { composerFrame = $0 }
             }
             .animation(Lead.enter, value: lead.showsStrip)

@@ -116,10 +116,12 @@ func (a *ModelAgent) SessionCancel(sessionID string) {
 func (a *ModelAgent) Close() { a.Provider.Cleanup() }
 
 // ClientCapabilities advertises form elicitation, so the agent enables
-// AskUserQuestion and asks through elicitation/create.
+// AskUserQuestion and asks through elicitation/create. form is an object, as
+// ACP has it: agy-acp takes anything else for "no forms" and asks with a
+// permission request instead (X: @Karmiator).
 func ClientCapabilities() *jsjson.Object {
 	return jsjson.Obj("fs", jsjson.Obj("readTextFile", false, "writeTextFile", false), "terminal", false,
-		"elicitation", jsjson.Obj("form", true))
+		"elicitation", jsjson.Obj("form", jsjson.NewObject()))
 }
 
 // ModelSpawnOptions are what every spawned provider shares.

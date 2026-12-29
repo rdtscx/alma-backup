@@ -224,6 +224,7 @@ type App struct {
 	msgFlash           string // the menu row showing its success state
 	msgFlashUntil      time.Time
 	msgBranching       bool
+	cronPosting        map[string]bool // replies on their way to a routine's conversation (cron_postback.go)
 	copiedMsg          string
 	copiedUntil        time.Time
 	modelMenuH         float32
@@ -1170,17 +1171,19 @@ func threadListedBefore(x, y *api.Thread) bool {
 // hiddenFromThreadList mirrors origin src/lib/threadListVisibility.ts: the
 // threads GET /api/threads leaves out of the sidebar (cron/routine runs,
 // legacy '⏰ Cron:' titles, team channels, room lanes, prompt-app threads,
-// herdr follow-ups). A
+// herdr follow-ups; not a run the person wrote in, metadata.cronFollowUp). A
 // thread_updated broadcast for one must not bring it into the list.
 func hiddenFromThreadList(t api.Thread) bool {
-	if t.PromptAppID != nil || strings.HasPrefix(t.Title, "⏰ Cron:") {
+	if t.PromptAppID != nil {
 		return true
 	}
+	run := strings.HasPrefix(t.Title, "⏰ Cron:")
 	if len(t.Metadata) == 0 {
-		return false
+		return run
 	}
 	m := sbThreadMeta(&t)
-	if m.hasTeamChannel || m.hasBotLane || m.hasAgentSide || m.isCronTruthy {
+	run = (run || m.isCronTruthy) && !m.CronFollowUp
+	if run || m.hasTeamChannel || m.hasBotLane || m.hasAgentSide {
 		return true
 	}
 	// A herdr follow-up posts its result back to the main conversation, so
