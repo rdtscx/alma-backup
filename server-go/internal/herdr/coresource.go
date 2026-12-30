@@ -108,8 +108,8 @@ type CoreSource struct {
 	// wslMachines: hc's machine for each WSL distro, by distro.
 	wslMachines map[string]*wslMachineEntry
 	// panePerms: live claude/codex permission_mode inferred from terminal argv.
-	panePerms        map[string]string
-	startedPerms     map[string]startedPerm
+	panePerms    map[string]string
+	startedPerms map[string]startedPerm
 	// accounts: the person's further logins (nil: none); paneAccounts, the
 	// one each terminal's label names.
 	accounts         *AgentAccounts
@@ -228,12 +228,21 @@ func NewCoreSource(client CoreCaller, opts CoreSourceOptions) *CoreSource {
 	if pidAlive == nil {
 		pidAlive = func(pid float64) bool { return herdrtranscript.PidAlive(int(pid)) }
 	}
+	codeBuddy := NewCoreCodeBuddy(herdrtranscript.CodeBuddyHome(os.Getenv("CODEBUDDY_CONFIG_DIR"), s.home), s.now)
+	codeBuddy.PidOf = func(t *jsonx.Object) int {
+		if opts.Windows { // the shell is all hc names there
+			pid, _, _ := s.Claude.AgentUnderShell(t)
+			return pid
+		}
+		return pidOrFg(t)
+	}
 	s.Sessions = NewCoreSessions(CoreSessionsDeps{
-		Home:     s.home,
-		Windows:  opts.Windows,
-		Claude:   s.Claude,
-		Codex:    codex,
-		Machines: s.namedMachines,
+		Home:      s.home,
+		Windows:   opts.Windows,
+		Claude:    s.Claude,
+		Codex:     codex,
+		CodeBuddy: codeBuddy,
+		Machines:  s.namedMachines,
 		ReadPiScreen: func(address string) {
 			s.readScreen(address, s.Sessions.PiScreenRead)
 		},
@@ -249,10 +258,11 @@ func NewCoreSource(client CoreCaller, opts CoreSourceOptions) *CoreSource {
 		Now:        opts.Now,
 	})
 	s.Status = NewCoreStatus(CoreStatusDeps{
-		Home:     s.home,
-		Windows:  opts.Windows,
-		Claude:   s.Claude,
-		Sessions: s.Sessions,
+		Home:      s.home,
+		Windows:   opts.Windows,
+		Claude:    s.Claude,
+		Sessions:  s.Sessions,
+		CodeBuddy: codeBuddy,
 		ReadScreen: func(address string) {
 			s.readScreen(address, s.Status.ScreenRead)
 		},

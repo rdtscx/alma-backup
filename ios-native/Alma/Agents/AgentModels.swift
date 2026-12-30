@@ -393,7 +393,7 @@ struct HerdrPane: Identifiable, Hashable, Sendable {
 
     /// Whether the pane can be shown as a chat rather than a screen.
     var hasChat: Bool {
-        ((sessionAgent == "claude" || sessionAgent == "codex" || sessionAgent == "agy" || sessionAgent == "opencode" || sessionAgent == "grok") && sessionKind == "id") || (sessionAgent == "pi" && sessionKind != nil)
+        ((sessionAgent == "claude" || sessionAgent == "codex" || sessionAgent == "agy" || sessionAgent == "opencode" || sessionAgent == "grok" || sessionAgent == "codebuddy") && sessionKind == "id") || (sessionAgent == "pi" && sessionKind != nil)
     }
 
     /// Whether the pane opens as a chat: one with a session, or a new one
@@ -401,7 +401,7 @@ struct HerdrPane: Identifiable, Hashable, Sendable {
     /// first message, so its new tab starts with an empty chat to write in.
     /// omp (oh-my-pi) keeps pi's session files, and the Mac reads it as pi.
     var opensInChat: Bool {
-        hasChat || agent == "claude" || agent == "codex" || agent == "pi" || agent == "omp" || agent == "agy" || agent == "opencode" || agent == "grok"
+        hasChat || agent == "claude" || agent == "codex" || agent == "pi" || agent == "omp" || agent == "agy" || agent == "opencode" || agent == "grok" || agent == "codebuddy"
     }
 
     /// Whether a message is a slash command the chat can't follow: pi,
@@ -443,7 +443,7 @@ struct HerdrPane: Identifiable, Hashable, Sendable {
 
     /// Agents with an interactive per-pane permission tier (ask vs bypass).
     static let permissionModeAgents: Set<String> = [
-        "claude", "codex", "agy", "pi", "omp", "opencode", "gemini", "grok", "devin", "amp",
+        "claude", "codex", "agy", "pi", "omp", "opencode", "gemini", "grok", "devin", "amp", "codebuddy",
     ]
 
     /// The supported agent kind whose remembered permission mode applies to this pane.
@@ -484,6 +484,7 @@ struct HerdrPane: Identifiable, Hashable, Sendable {
         case "amp": "Amp"
         case "opencode": "OpenCode"
         case "grok": "Grok"
+        case "codebuddy": "CodeBuddy"
         case "devin": "Devin"
         case "hermes": "Hermes"
         case "gemini": "Gemini"
@@ -504,7 +505,7 @@ struct HerdrPane: Identifiable, Hashable, Sendable {
     }
 
     private static let genericTitleRe = try! NSRegularExpression(
-        pattern: #"^(lead mode is (on|off) for this conversation.*|<?lead-report>.*|claude( code)?|codex|pi|omp|agy|antigravity|opencode|amp|devin|hermes|π( - .*)?|zsh|bash|fish|sh|pwsh|powershell|cmd|~.*|/.*|[a-z]:\\.*|.*\.exe( .*)?)$"#,
+        pattern: #"^(lead mode is (on|off) for this conversation.*|<?lead-report>.*|claude( code)?|codex|pi|omp|agy|antigravity|opencode|amp|devin|hermes|codebuddy( code)?|π( - .*)?|zsh|bash|fish|sh|pwsh|powershell|cmd|~.*|/.*|[a-z]:\\.*|.*\.exe( .*)?)$"#,
         options: [.caseInsensitive]
     )
 
@@ -1546,7 +1547,8 @@ struct AgentStatusLine: Equatable {
     /// Counters in brackets: the spinner is running, not a finished turn's summary.
     let live: Bool
 
-    private static let spinners: Set<Character> = ["·", "✢", "✳", "✶", "✻", "✽", "*", "•"]
+    /// Claude Code's, Codex's •, and CodeBuddy's ✶✸✹✺✷.
+    private static let spinners: Set<Character> = ["·", "✢", "✳", "✶", "✻", "✽", "*", "•", "✸", "✹", "✺", "✷"]
     private static let ompSpinners: Set<Character> = ["⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏", "◜", "◠", "◝", "◞", "◡", "◟"]
 
     private static func ompWorkingText(_ line: String) -> String? {
@@ -1570,11 +1572,19 @@ struct AgentStatusLine: Equatable {
             let line = raw.trimmingCharacters(in: edge)
             return line.split(separator: "│", maxSplits: 1).first.map { $0.trimmingCharacters(in: edge) } ?? line
         }
-        guard let input = lines.lastIndex(where: { $0.hasPrefix("❯") || $0.hasPrefix("›") || $0 == "╰─" || $0.hasPrefix("╰─ ") }) else { return nil }
-        let ompBand = lines[input] == "╰─" || lines[input].hasPrefix("╰─ ")
+        let usual = lines.lastIndex { $0.hasPrefix("❯") || $0.hasPrefix("›") || $0 == "╰─" || $0.hasPrefix("╰─ ") }
+        // CodeBuddy's input box is a > between two rules.
+        let box = lines.indices.last { i in
+            (lines[i] == ">" || lines[i].hasPrefix("> ")) && i > max(0, usual ?? 0)
+                && !lines[i - 1].isEmpty && lines[i - 1].allSatisfy { $0 == "─" }
+        }
+        guard let input = box ?? usual else { return nil }
+        let ompBand = box == nil && (lines[input] == "╰─" || lines[input].hasPrefix("╰─ "))
         let lower = max(0, input - 8)
         for idx in stride(from: input - 1, through: lower, by: -1) {
             let line = lines[idx]
+            // Its tip and the messages that wait stand between the two.
+            if box != nil, line.hasPrefix("└ ") || line.hasPrefix("↳ ") || line.hasPrefix("Messages to be submitted") { continue }
             if line.isEmpty || line.hasPrefix("⎿") || line.allSatisfy({ "─━═╭╮╰╯".contains($0) }) { continue }
             // omp's default `band` composer puts its status band right above `╰─`
             // and active background-job child lines (`└─` / `├─`) under the working row.
@@ -1640,6 +1650,9 @@ enum AgentKind: String, CaseIterable, Identifiable {
     /// xAI's Grok Build (its command is grok): its chat is read from its
     /// chat_history.jsonl on the Mac.
     case grok
+    /// Tencent's CodeBuddy Code: its chat is read from its session file on
+    /// the Mac.
+    case codebuddy
 
     var id: String { rawValue }
 
@@ -1655,13 +1668,14 @@ enum AgentKind: String, CaseIterable, Identifiable {
         case .hermes: "Hermes"
         case .agy: "Antigravity"
         case .grok: "Grok Build"
+        case .codebuddy: "CodeBuddy Code"
         }
     }
 
     /// Whether Alma shows this agent as a chat with a composer rather than a terminal only.
     var hasChat: Bool {
         switch self {
-        case .claude, .codex, .pi, .omp, .agy, .opencode, .grok: true
+        case .claude, .codex, .pi, .omp, .agy, .opencode, .grok, .codebuddy: true
         case .amp, .devin, .hermes: false
         }
     }
@@ -1679,6 +1693,7 @@ enum AgentKind: String, CaseIterable, Identifiable {
         case .hermes: "Hermes"
         case .agy: "Antigravity"
         case .grok: "Grok"
+        case .codebuddy: "CodeBuddy"
         }
     }
 
@@ -1694,6 +1709,7 @@ enum AgentKind: String, CaseIterable, Identifiable {
         case .hermes: "AgentHermes"
         case .agy: "AgentAgy"
         case .grok: "AgentGrok"
+        case .codebuddy: "AgentCodeBuddy"
         }
     }
 

@@ -3982,6 +3982,11 @@
         }
     },
     "sidebar": {
+        "quota": {
+            "off": "關閉",
+            "offDone": "剩餘額度已關閉",
+            "offHint": "不再讀取。可在「設定 → 通用 → 顯示哪些功能」重新開啟。"
+        },
         "collapseAllProjects": "摺疊所有專案",
         "expandAllProjects": "展開所有專案",
         "trash": {
@@ -7329,6 +7334,7 @@
         "parallelMore": "增加",
         "follow": "個人代理程式跟進",
         "archiveDone": "驗收後封存卡片的對話",
+        "worktrees": "每張卡片使用獨立的 Git 工作樹",
         "storeInProject": "存到專案裡",
         "syncIssues": "同步 Issue",
         "issueLabel": "只要帶此標籤的",

@@ -4235,7 +4235,10 @@
     "quota": {
       "title": "Kalan kota",
       "pin": "Kenar çubuğunda göster",
-      "unpin": "Kenar çubuğundan çıkar"
+      "unpin": "Kenar çubuğundan çıkar",
+      "off": "Kapat",
+      "offDone": "Kalan kota kapatıldı",
+      "offHint": "Artık hiçbir şey okunmuyor. Yeniden açmak için: Ayarlar → Genel → Gösterilecek özellikler."
     },
     "smart": {
       "title": "Akıllı kategoriler",
@@ -7399,6 +7402,7 @@
     "parallelMore": "Daha fazla",
     "follow": "Kişisel ajan takip eder",
     "archiveDone": "Bir kart bittiğinde sohbetini arşivle",
+    "worktrees": "Her kart için ayrı bir Git çalışma ağacı",
     "storeInProject": "Projeye kaydet",
     "syncIssues": "Issue'ları senkronize et",
     "issueLabel": "Sadece etiketli",

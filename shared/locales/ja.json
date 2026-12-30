@@ -4045,7 +4045,10 @@
         "quota": {
             "title": "利用枠の残り",
             "pin": "サイドバーに表示",
-            "unpin": "サイドバーに表示しない"
+            "unpin": "サイドバーに表示しない",
+            "off": "オフにする",
+            "offDone": "利用枠の残りをオフにしました",
+            "offHint": "今後は読み取りません。設定 → 一般 → 表示する機能 で戻せます。"
         },
         "background": {
             "shelf": "バックグラウンド",
@@ -7370,6 +7373,7 @@
         "parallelMore": "増やす",
         "follow": "パーソナルエージェントが追跡",
         "archiveDone": "完了したカードのチャットをアーカイブ",
+        "worktrees": "カードごとに Git ワークツリーを使う",
         "storeInProject": "プロジェクトに保存",
         "syncIssues": "Issue を同期",
         "issueLabel": "ラベルで絞り込む",
