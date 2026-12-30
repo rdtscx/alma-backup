@@ -123,10 +123,10 @@ type hdsState struct {
 	migrateClosed map[string]bool
 	// accW is the width of the rows' trailing column this frame — the
 	// widest time, spinner or dot among them, per section where the list
-	// has sections — so the marks before it (a PR badge, a loop's chip)
-	// stand in one column instead of following each row's "2m", "8h" or
-	// dot. A "Needs input" row is wider and runs past it. A muted bell is
-	// not one of them: it follows the title.
+	// has sections — so a title keeps its width while its row is hovered.
+	// Only a row whose end holds nothing else takes it: a mark before the
+	// column (a loop's next run, a draft's pencil) stood apart from a short
+	// time or a spinner by all the width left over.
 	accW     float32
 	reg      *herdr.Registry
 	notifier *herdr.Notifier
@@ -184,11 +184,11 @@ type hdsState struct {
 	bySmart        bool
 	smartCollapsed map[string]map[string]bool
 	smartAutoAsked map[string]bool
-	computerOf  string // the open conversation last frame (hds_by_computer.go)
+	computerOf     string // the open conversation last frame (hds_by_computer.go)
 	// tree is the Tree style's folders (hds_tree.go).
 	tree hdsTreeState
-	// wsStyle is how the workspace filter looks (hds_wsstyle.go): chips,
-	// cards or deck; wsCardsOpen shows every card; deckDX is a swipe so far.
+	// wsStyle is how the workspace filter looks (hds_wsstyle.go): behind the
+	// filter icon, or chips, cards, a deck… over the list; wsCardsOpen shows every card; deckDX is a swipe so far.
 	wsStyle     string
 	wsCardsOpen bool
 	wsDropMenu  bool
@@ -199,18 +199,20 @@ type hdsState struct {
 	// lastIn is the pane last open in each project (host, space), for
 	// hdsPickProject.
 	lastIn map[string]string
+	// lastWs is the workspace last open on each host, for hdsNewTabWs.
+	lastWs map[string]string
 	// wsDrag is a card being dragged to a new place (hds_wsstyle.go);
 	// wsDropped, when the last one was let go: its click is not a pick.
 	wsDrag    *hdsWsDrag
 	wsDropped time.Time
 	// spaceSort orders the spaces (hdsSortSpaces): "" as on the computer,
 	// "status" what needs you first, "name".
-	spaceSort                                   string
-	deckDX                                      float32
+	spaceSort                                                string
+	deckDX                                                   float32
 	workingFolded, settledFolded, snoozedFolded, laterFolded bool
 	// doneFolded: the Done section (hds_done.go), folded until opened.
-	doneFolded bool
-	pinTab, pinSec                                           string
+	doneFolded     bool
+	pinTab, pinSec string
 	// Pinned chats and workspaces (hds_pinned.go): per host, the tab/workspace
 	// ids in pin order, kept here only for a host whose Alma doesn't keep them;
 	// pinMoved / pinWsMoved are the hosts whose old local pins went up to Alma.
@@ -233,9 +235,8 @@ type hdsState struct {
 	// foldedParents: per host, parent RowIDs manually collapsed in hds_nest.go.
 	foldedParents map[string]map[string]bool
 
-	// Once the space chips scroll away, the header names the space and
-	// switches it (origin's IntersectionObserver on the bar, rooted at the
-	// nav): barBottom is the chips' bottom in the list's content, with
+	// Once the space chips scroll away, the filter icon's menu lists the
+	// spaces (hds_filter.go): barBottom is the chips' bottom in the list's content, with
 	// the bar this frame (barIn); the bar is gone once the list scrolled past it.
 	navScroll ui.ScrollState
 	cull      hdsCull // the rows out of sight (hds_cull.go)
@@ -244,6 +245,10 @@ type hdsState struct {
 	barGone   bool
 	spaceMenu bool
 	spacePres presence
+	// The filter icon's menu and the name row's (hds_filter.go): which is up,
+	// which of its items has its own menu open, and the way there.
+	filterSubOf, filterSub string
+	filterCoyote           subCoyoteState
 	// Search state for the header space switcher.
 	spaceQ     string
 	spaceHi    int
@@ -260,8 +265,8 @@ type hdsState struct {
 
 	ctxCoyote subCoyoteState // the way to its open submenu (ux_principles.go)
 
-	drag       *hdsDrag
-	dragged    time.Time // a drop's click is not an open
+	drag    *hdsDrag
+	dragged time.Time // a drop's click is not an open
 	// split is a row pressed, maybe dragged out beside a chat
 	// (hdc_split_drag.go); liftRows: the rows built now reorder their space.
 	split    *hdsSplitDrag

@@ -290,6 +290,28 @@ func hdcHeaderAgentMark(c *ui.Context, p *theme.Palette, pane herdr.ChatPane) ui
 	return hdsAgentMark(c.Key("hdc-agent-mark"), p, agent, false, false).MarginEnd(-1.5)
 }
 
+// hdcHeaderSpaceW is what the project's mark takes of the title's row: the
+// mark, its gap and its margin.
+const hdcHeaderSpaceW = hdsRowMarkW + 6.5 - 1.5
+
+// hdcHeaderSpace starts a herdr header's title: the project's mark as its
+// rows in the sidebar wear it (its logo, else its letter), its name and "/".
+// It tells whether there was a mark; a space no longer there has none.
+func (a *App) hdcHeaderSpace(c *ui.Context, p *theme.Palette, sel hdsSel, id, name string) bool {
+	var l hdsWsLook
+	if sel.Store != nil && id != "" {
+		a.hdsPollWsIcons(sel) // the sidebar may be on another computer
+		l = a.hdsWsLookOf(sel, id)
+	}
+	marked := l.img != nil || l.letter != ""
+	if marked {
+		hdsWsMark(c.Key("hdc-space-mark"), p, l, hdsRowMarkW, 1).MarginEnd(-1.5)
+	}
+	ui.Text(c, name).FontSize(13).LineHeight(16.25 / 13).TextColor(p.MutedForeground).Shrink(0).SingleLine()
+	ui.Text(c, "/").FontSize(12).TextColor(p.MutedForeground.Alpha(.5)).Shrink(0)
+	return marked
+}
+
 func (a *App) hdcHeader(c *ui.Context, p *theme.Palette, sel *hdcSel, ps *hdcPaneSt, restart *hdcRestart, chatCapable bool, current string, info *herdr.AgentSettings, home string) {
 	pane := sel.Pane
 	// h-12 pr-[18px] pl-[22px] gap-3. The title is leading-5 (16.25; m2).
@@ -335,8 +357,13 @@ func (a *App) hdcHeader(c *ui.Context, p *theme.Palette, sel *hdcSel, ps *hdcPan
 		title := func() {
 			ui.Row(c).MinWidth(0).Shrink(1).AlignItems(ui.Center).Gap(6.5).Children(func() {
 				if pane.WorkspaceLabel != "" && !onBoard {
-					ui.Text(c, pane.WorkspaceLabel).FontSize(13).LineHeight(16.25 / 13).TextColor(p.MutedForeground).Shrink(0).SingleLine()
-					ui.Text(c, "/").FontSize(12).TextColor(p.MutedForeground.Alpha(.5)).Shrink(0)
+					on := a.hdsOnHost(a.hdsSelected(), sel.HostID)
+					if on.Host == nil || on.Host.ID != sel.HostID {
+						on = hdsSel{} // another computer's space can have the same id
+					}
+					if a.hdcHeaderSpace(c, p, on, pane.WorkspaceID, pane.WorkspaceLabel) {
+						fixedW += hdcHeaderSpaceW // the title keeps its least beside it
+					}
 				}
 				hdcHeaderAgentMark(c, p, pane)
 				ui.Text(c, pane.ConversationTitle()).FontSize(13).LineHeight(16.25 / 13).FontWeight(500).TextColor(p.Foreground).

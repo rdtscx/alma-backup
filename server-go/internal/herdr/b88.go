@@ -686,6 +686,10 @@ func (s *Service) startTask(h *hubSession, b *jsonx.Object, followTask *string) 
 		callerPane = trimmedStr(b.Val("callerPane"))
 	}
 	newWorkspace := b.Val("new_workspace") == true || b.Val("newWorkspace") == true
+	worktreeBase := trimmedStr(b.Val("worktree_base"))
+	if worktreeBase == "" {
+		worktreeBase = trimmedStr(b.Val("worktreeBase"))
+	}
 	result, err = h.sendTask(taskRequest{
 		text:            text,
 		pane:            pane,
@@ -696,6 +700,9 @@ func (s *Service) startTask(h *hubSession, b *jsonx.Object, followTask *string) 
 		args:            args,
 		newWorkspace:    newWorkspace,
 		worktree:        b.Val("worktree") == true,
+		worktreeBase:    worktreeBase,
+		account:         trimmedStr(b.Val("account")),
+		env:             sanitizeAgentEnv(b.Val("env")),
 		callerWorkspace: callerWorkspace,
 		callerPane:      callerPane,
 		parentPane:      normalizePaneRef(trimmedStr(b.Val("parent_pane"))),

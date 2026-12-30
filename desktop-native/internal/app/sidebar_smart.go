@@ -489,7 +489,6 @@ func (a *App) sbSmartCard(c *ui.Context, p *theme.Palette, op float32) {
 	card.Children(func() {
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
 		if !collapsed {
-			a.rcHostBar(c, p, 0)
 			a.hdsToggle(c, p, 0)
 		}
 		if collapsed {
@@ -697,7 +696,7 @@ func (a *App) sbSmartHeaderRow(c *ui.Context, p *theme.Palette, it *sbSmartItem)
 	if it.gap {
 		topPad = 10
 	}
-	wrap := ui.Column(c.Key("sm-wrap-" + sectionID)).Shrink(0).Padding(topPad, 0, 2, 0)
+	wrap := ui.Column(c.Key("sm-wrap-"+sectionID)).Shrink(0).Padding(topPad, 0, 2, 0)
 	wrap.Children(func() {
 		b := ui.ButtonBase(c.Key("sm-btn-"+sectionID)).FillWidth().Height(26).Padding(0, 6.5).Radius(6).
 			Gap(6).AlignItems(ui.Center).Label(it.cat.Name)

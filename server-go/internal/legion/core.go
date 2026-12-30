@@ -168,8 +168,9 @@ type Unit struct {
 }
 
 type Objective struct {
-	Cmd string `json:"cmd"`
-	Dir string `json:"dir"`
+	Goal string `json:"goal,omitempty"` // natural-language acceptance criterion
+	Cmd  string `json:"cmd,omitempty"`  // optional shell command (auto-resolved by LLM or explicit)
+	Dir  string `json:"dir,omitempty"`
 }
 
 // Orders are a squad's standing orders. A stored one missing a field
@@ -239,6 +240,7 @@ type Squad struct {
 }
 
 type ObjectiveRun struct {
+	Goal string `json:"goal,omitempty"`
 	Cmd  string `json:"cmd"`
 	Dir  string `json:"dir"`
 	OK   bool   `json:"ok"`
@@ -919,7 +921,14 @@ func commanderBrief(op *Op, squad *Squad, members []commandUnit, almaLed bool) s
 	rules := standingOrders(o, almaLed)
 	var objectives []string
 	for _, x := range squad.Objectives {
-		objectives = append(objectives, "- `"+objectiveLine(x.Cmd, x.Dir)+"`")
+		switch {
+		case x.Goal != "" && x.Cmd != "":
+			objectives = append(objectives, "- "+x.Goal+" (`"+objectiveLine(x.Cmd, x.Dir)+"`)")
+		case x.Goal != "":
+			objectives = append(objectives, "- "+x.Goal)
+		default:
+			objectives = append(objectives, "- `"+objectiveLine(x.Cmd, x.Dir)+"`")
+		}
 	}
 	if squad.Signoff {
 		objectives = append(objectives, "- the reviewer signs off (`alma legion debrief --signoff` once it has)")
@@ -994,7 +1003,14 @@ func debriefText(op *Op, runs []ObjectiveRun, promoted *Obj, mvp string) string 
 		if !r.OK {
 			line = "✗ "
 		}
-		line += objectiveLine(r.Cmd, r.Dir)
+		label := objectiveLine(r.Cmd, r.Dir)
+		if r.Goal != "" {
+			label = r.Goal
+			if r.Cmd != "" && r.Cmd != "true" {
+				label += " (" + objectiveLine(r.Cmd, r.Dir) + ")"
+			}
+		}
+		line += label
 		if !r.OK {
 			code := "timeout"
 			if r.Code != nil {
@@ -1002,7 +1018,7 @@ func debriefText(op *Op, runs []ObjectiveRun, promoted *Obj, mvp string) string 
 			}
 			line += " (exit " + code + ")"
 			failed++
-			tails = append(tails, "--- "+objectiveLine(r.Cmd, r.Dir)+" ---\n"+r.Tail)
+			tails = append(tails, "--- "+label+" ---\n"+r.Tail)
 		}
 		line += " · " + fmtNum(jsRound(float64(r.Ms)/1000)) + "s"
 		lines = append(lines, line)

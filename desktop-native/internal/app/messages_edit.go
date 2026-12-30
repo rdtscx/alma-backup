@@ -235,6 +235,7 @@ func (a *App) msgResendEdit(text string) bool {
 	rt := a.n3aReplyEdit(threadID, &orig, &edited) // n3a_state.go: the edit keeps or takes a reply
 	a.writeLive(ts, edited)
 	ts.lastError = ""
+	redo := a.redoStart(threadID, id, true) // y2_retry.go: what followed it goes at once
 
 	send := make([]api.Part, len(parts))
 	copy(send, parts)
@@ -243,8 +244,12 @@ func (a *App) msgResendEdit(text string) bool {
 	n3aReplyPut(payload, rt) // n3a_state.go
 	resend := a.ux34Sender(threadID, a.socket, "generate_response", payload) // ux34_side_agent.go
 	go func() {
-		if err := resend(); err != nil {
+		err := resend()
+		if err == nil {
+			a.update(func() { a.redoSent(threadID, redo) })
+		} else {
 			a.update(func() {
+				a.redoFailed(threadID, redo)
 				if ts := a.states[threadID]; ts != nil && ts.data != nil && indexOf(ts.data.Messages, id) >= 0 {
 					a.writeLive(ts, orig)
 				}
@@ -283,7 +288,7 @@ func (a *App) msgSuggestionList(ts *threadState) []string {
 	if ts.data == nil || a.generating[ts.id] {
 		return nil
 	}
-	msgs := ts.data.Messages
+	msgs := a.shownMsgs(ts)
 	for i := len(msgs) - 1; i >= 0; i-- {
 		if msgs[i].Role() == "assistant" {
 			var out []string

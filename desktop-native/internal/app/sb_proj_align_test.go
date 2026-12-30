@@ -35,8 +35,8 @@ func sbInkLeft(img image.Image, r ui.Rect, sc float32) float32 {
 }
 
 // Discord (WuSix): the project list's folders and Add Project start
-// where the computer picker's and the Alma/Herdr toggle's icons do, as
-// GTD's rows do — they sat a few points to the right of them.
+// where the Alma/Herdr toggle's icons do, as GTD's rows do — they sat a few
+// points to the right of them.
 func TestSbProjectListAligned(t *testing.T) {
 	for _, mode := range []string{"project", "gtd"} {
 		a, _ := liveApp()
@@ -70,17 +70,14 @@ func TestSbProjectListAligned(t *testing.T) {
 			}
 			return sbInkLeft(img, best, 2)
 		}
-		host := row(hdsHostName(nil))
-		if seg := row("Alma"); seg-host > 0.6 || host-seg > 0.6 {
-			t.Fatalf("%s: the toggle's icon at %v, the computer's at %v", mode, seg, host)
-		}
+		seg := row("Alma")
 		rows := []string{"Inbox"}
 		if mode == "project" {
 			rows = []string{"Website", "Backend", "Add project"}
 		}
 		for _, l := range rows {
-			if x := row(l); x-host > 0.6 || host-x > 0.6 {
-				t.Errorf("%s: %q's icon at x %v, the computer's at %v", mode, l, x, host)
+			if x := row(l); x-seg > 0.6 || seg-x > 0.6 {
+				t.Errorf("%s: %q's icon at x %v, the toggle's at %v", mode, l, x, seg)
 			}
 		}
 	}

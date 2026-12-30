@@ -118,6 +118,10 @@ type Service struct {
 	// generation (Go writes its rows), so GET /api/threads/:id is served
 	// here while it generates. nil = such a read defers to Node.
 	GoOwned func(threadID string) bool
+	// StopNodeLess stops a Node-less Go turn (MarkLocal) on threadID before
+	// deleting the thread so the turn never keeps streaming or mutating disk
+	// after Node's deleteThreadCore removes the SQLite row. nil = none.
+	StopNodeLess func(threadID string) bool
 	// ShadowGet (contract runs only, ALMA_CT_SHADOW_READS=1) reads Node's
 	// answer to a route, to compare a while-generating read Go served.
 	ShadowGet func(ctx context.Context, path string) (int, []byte, error)

@@ -186,7 +186,7 @@ func (a *App) w6DiffBare(c *ui.Context, p *theme.Palette, pt *api.Part, name str
 		return true
 	}
 	ui.Column(c).Padding(3.25, 0).Children(func() {
-		a.w6Diff(c, p, pt.ToolCallID+"|bare", old, nw, "", start)
+		a.w6Diff(c, p, pt.ToolCallID+"|bare", old, nw, path, start)
 	})
 	return true
 }

@@ -2589,7 +2589,21 @@ final class AgentChatModel {
     }
 
     let paneID: String
-    private(set) var items: [HerdrChatItem] = []
+    /// What was read of the transcript.
+    private var all: [HerdrChatItem] = [] { didSet { shownItems = nil } }
+    /// The message being sent again in place of itself, if one is.
+    private var redo: AgentRedo? { didSet { shownItems = nil } }
+    @ObservationIgnored private var shownItems: [HerdrChatItem]?
+    /// The chat's rows: `all`, less what a message sent again took away.
+    var items: [HerdrChatItem] {
+        let all = all
+        guard let redo else { return all }
+        if let shownItems { return shownItems }
+        var shown = all
+        if let away = redo.away(index, count: all.count) { shown.removeSubrange(away) }
+        shownItems = shown
+        return shown
+    }
     private(set) var phase: Phase = .loading
     private(set) var miss: SessionMiss?
     private(set) var loadingOlder = false
@@ -2707,7 +2721,7 @@ final class AgentChatModel {
     /// The reader is at the end of the chat, as the view says: rows far
     /// above can go without moving anything they read.
     @ObservationIgnored var readerAtEnd = true
-    private var liveTooLong: Bool { items.count - olderCount - liveBase > Self.liveMax }
+    private var liveTooLong: Bool { all.count - olderCount - liveBase > Self.liveMax }
     /// The session the items are from, as the Mac said.
     private var session: String?
     /// The session the rows on screen were read from: `session` moves on
@@ -2727,7 +2741,13 @@ final class AgentChatModel {
     /// the rail's marks. The items hold only the pages read so far, so marks
     /// taken from them left the earlier messages out and numbered the rest
     /// from there. Nil until the Mac answers, or from a Mac without the list.
-    private(set) var turns: [TurnRailMark]?
+    var turns: [TurnRailMark]? {
+        // The list still has the messages a retry took away.
+        guard let listed, let redo, let at = listed.firstIndex(where: { $0.id == redo.id }) else { return listed }
+        let shown = Set(items.map(\.id))
+        return listed[..<at] + listed[at...].filter { shown.contains($0.id) }
+    }
+    private var listed: [TurnRailMark]?
     @ObservationIgnored private var turnsKey: String?
     @ObservationIgnored private var turnsLoading = false
 
@@ -2737,7 +2757,7 @@ final class AgentChatModel {
     /// another session, or another message sent.
     private func refreshTurns(_ backend: any Backend) async {
         while !turnsLoading {
-            let key = "\(session ?? "")\u{1F}\(items.last { $0.kind == .user }?.id ?? "")"
+            let key = "\(session ?? "")\u{1F}\(all.last { $0.kind == .user }?.id ?? "")"
             guard key != turnsKey, phase == .ready else { return }
             turnsLoading = true
             defer { turnsLoading = false }
@@ -2750,14 +2770,14 @@ final class AgentChatModel {
             turnsKey = key
             // A Mac from before the list: the rail keeps to what is loaded.
             guard r.isOK, let json = r.json, json["error"] == nil, let list = json["turns"]?.array else {
-                turns = nil
+                listed = nil
                 return
             }
             let fresh = list.compactMap { t -> TurnRailMark? in
                 guard let id = t["id"]?.string else { return nil }
                 return TurnRailMark(id: id, text: AgentQueuedStack.display(t["text"]?.string ?? ""))
             }
-            if fresh != turns { turns = fresh }
+            if fresh != listed { listed = fresh }
         }
     }
 
@@ -3033,7 +3053,7 @@ final class AgentChatModel {
             // Holding the chat up to `end`, ask for everything after it: a
             // Mac that knows `since` answers with all that came meanwhile, so
             // nothing is skipped however long the link was down.
-            let resume = allowSince && !mustReplace && !items.isEmpty && end > 0
+            let resume = allowSince && !mustReplace && !all.isEmpty && end > 0
             let r = try await backend.get(chatPath(since: resume ? end : nil))
             let decoded = await Self.decodeLatest(r.body)
             if let code = decoded.errorCode {
@@ -3041,7 +3061,7 @@ final class AgentChatModel {
                 // that may be a moment's (keepsThrough): emptied at once,
                 // the whole conversation vanished for a herdr read that
                 // timed out on the Mac.
-                if !items.isEmpty && Self.keepsThrough(code, since: &missSince, now: Date(), grace: missGrace) { return .missed }
+                if !all.isEmpty && Self.keepsThrough(code, since: &missSince, now: Date(), grace: missGrace) { return .missed }
                 // No conversation now (the agent quit, or a new one hasn't
                 // written yet): what comes next is another session's, not
                 // more of this one (X: duoyuli_x).
@@ -3053,14 +3073,14 @@ final class AgentChatModel {
                     dropRecaps(unless: nil)
                     // The next session's first message shows on its own,
                     // not under the last session's talk.
-                    if !items.isEmpty {
+                    if !all.isEmpty {
                         replace(with: [])
                         olderCount = 0
                         start = 0
                         end = 0
                         generation += 1
                     }
-                    turns = nil
+                    listed = nil
                     turnsKey = nil
                 }
                 miss = decoded.miss
@@ -3068,7 +3088,7 @@ final class AgentChatModel {
                 return .missed
             }
             guard let raw = decoded.rawPage, let page = decoded.page else {
-                if items.isEmpty { phase = .failed(String(localized: "The computer answered with HTTP \(r.status).")) }
+                if all.isEmpty { phase = .failed(String(localized: "The computer answered with HTTP \(r.status).")) }
                 return .missed
             }
             let incomingSession = decoded.incomingSession
@@ -3083,7 +3103,7 @@ final class AgentChatModel {
                 if sessionChanged {
                     session = incomingSession
                     dropRecaps(unless: incomingSession)
-                    turns = nil
+                    listed = nil
                     turnsKey = nil
                 }
                 mustReplace = true
@@ -3095,7 +3115,7 @@ final class AgentChatModel {
             if let id = incomingSession {
                 if let held = session, held != id {
                     mustReplace = true
-                    turns = nil
+                    listed = nil
                     turnsKey = nil
                 }
                 session = id
@@ -3105,13 +3125,13 @@ final class AgentChatModel {
             // page starts past what was followed, and merging it left the
             // messages between out with nothing to show they were missing.
             // Start over from the page, the older ones a scroll up.
-            let gap = !items.isEmpty && end > 0 && page.start > end
-            let replaced = mustReplace || items.isEmpty || gap || shrank
+            let gap = !all.isEmpty && end > 0 && page.start > end
+            let replaced = mustReplace || all.isEmpty || gap || shrank
             // The session on screen read back with nothing in it: its file is
             // being written over (an agent compacting its context). Taken at
             // once, the whole conversation went, and the page was blank until
             // the next read. Asked again shortly; what stays empty is empty.
-            if replaced, page.items.isEmpty, !items.isEmpty, session != nil, session == shownSession,
+            if replaced, page.items.isEmpty, !all.isEmpty, session != nil, session == shownSession,
                Self.keepsThrough("empty_page", since: &missSince, now: Date(), grace: missGrace) {
                 mustReplace = true
                 return .missed
@@ -3126,13 +3146,13 @@ final class AgentChatModel {
                 end = page.end
                 generation += 1
                 mustReplace = false
-                liveBase = items.count
+                liveBase = all.count
             } else {
                 // A link that dropped and came back: what is on screen stays,
                 // and what arrived meanwhile joins it.
-                let before = items.count
+                let before = all.count
                 for item in page.items { upsert(item) }
-                if items.count != before { appendCount += 1 }
+                if all.count != before { appendCount += 1 }
                 end = max(end, page.end)
             }
             shownSession = session
@@ -3166,7 +3186,7 @@ final class AgentChatModel {
                 missSince = nil
                 return .linkDrop
             }
-            if items.isEmpty { phase = .failed(error.localizedDescription) }
+            if all.isEmpty { phase = .failed(error.localizedDescription) }
             return .missed
         }
     }
@@ -3287,7 +3307,7 @@ final class AgentChatModel {
         let fresh = page.items.filter { seen.insert($0.id).inserted }
         start = page.start
         guard !fresh.isEmpty else { return }
-        replace(with: fresh + items)
+        replace(with: fresh + all)
         olderCount += fresh.count
         if !hasServerTodos && todos.isEmpty {
             let extracted = AgentPlan.extract(in: fresh)
@@ -3340,7 +3360,7 @@ final class AgentChatModel {
                 }
             }
             if !prepended.isEmpty {
-                replace(with: prepended + items)
+                replace(with: prepended + all)
                 olderCount += prepended.count
             }
         }
@@ -3355,7 +3375,10 @@ final class AgentChatModel {
     }
 
     /// What is shown as sent among the messages.
-    var chatSending: [HerdrChatItem] { asChip.isEmpty ? sending : sending.filter { !asChip.contains($0.id) } }
+    var chatSending: [HerdrChatItem] {
+        let away = redo.flatMap { $0.waits ? $0.before : nil } ?? []
+        return asChip.isEmpty && away.isEmpty ? sending : sending.filter { !asChip.contains($0.id) && !away.contains($0.id) }
+    }
 
     /// The one bubble a waiting message is, whatever the agent calls it.
     func chipKey(_ id: String) -> String { sentAs[id] ?? id }
@@ -3568,7 +3591,7 @@ final class AgentChatModel {
     /// Shows `text` as sent. Returns its id for `sent` or `unsend`.
     func send(_ text: String) -> String {
         let item = HerdrChatItem(sending: text)
-        sentAfter[item.id] = items.last?.id
+        sentAfter[item.id] = all.last?.id
         if !working { asked = item.time }
         // A picture, a quote or a command isn't one of the queue's lines.
         let joins = !waiting.isEmpty && !text.hasPrefix("/") && BubbleHandover.words(text) != nil
@@ -3578,6 +3601,56 @@ final class AgentChatModel {
         appendCount += 1
         return item.id
     }
+
+    /// Takes the message `id` and what follows it off the chat, and shows
+    /// `text` as sent in its place (AgentRedo.swift). Returns what it is
+    /// shown as, for `wentBack`, or `unsend` when the Mac refused.
+    func redo(_ id: String, as text: String) -> String {
+        let item = HerdrChatItem(sending: text)
+        redo = AgentRedo(id, pending: item.id, before: Set(sending.map(\.id)), asked: asked)
+        if let at = index[id], at > 0 { sentAfter[item.id] = all[at - 1].id }
+        asked = item.time
+        if !text.isEmpty { sending.append(item) }
+        sendSeq += 1
+        appendCount += 1
+        return item.id
+    }
+
+    /// The Mac took the conversation back, and `text` is what goes to the
+    /// agent now.
+    func wentBack(_ pending: String, _ text: String) {
+        guard var r = redo, r.pending == pending else { return }
+        // What was sent before it went with the rest.
+        sending.removeAll { r.before.contains($0.id) }
+        if let at = sending.firstIndex(where: { $0.id == pending }) {
+            if !text.isEmpty { sending[at].text = text } // as the Mac has it
+        } else if !text.isEmpty {
+            var item = HerdrChatItem(sending: text, id: pending)
+            item.time = asked ?? item.time
+            sending.insert(item, at: 0)
+        }
+        // The cut transcript is read already: nothing is left to take away.
+        guard index[r.id] != nil, let last = all.last else {
+            redo = nil
+            return
+        }
+        r.went(back: last.id)
+        redo = r
+        Task { [weak self] in
+            try? await Task.sleep(for: Self.redoFor)
+            if self?.redo?.pending == pending { self?.redo = nil }
+        }
+    }
+
+    /// How long what the Mac took back stays away while the transcript
+    /// still has it; tests shorten it.
+    static var redoFor: Duration = .seconds(30)
+
+    /// What the message being sent again is shown as.
+    var redoing: String? { redo?.pending }
+
+    /// The message shown as `id` can't have come yet.
+    private func redoWaits(_ id: String) -> Bool { redo.map { $0.waits && $0.pending == id } ?? false }
 
     /// The Mac took it. It stays until the transcript or the queue shows
     /// it, or a while in case neither ever does (a pane with no transcript).
@@ -3626,6 +3699,14 @@ final class AgentChatModel {
     /// The Mac didn't take it. `back`: its words are about to be the
     /// field's again.
     func unsend(_ id: String, back: Bool = false) {
+        // Nothing has changed there yet: the old message is in the chat
+        // again, where this one stood.
+        if let r = redo, r.waits, r.pending == id {
+            asked = r.asked
+            redo = nil
+            sending.removeAll { $0.id == id }
+            return
+        }
         guard let item = sending.first(where: { $0.id == id }) else { return }
         handover.leave(.init(place: asChip.contains(id) ? .queue : .chat, key: id), text: item.text ?? "", back: back, flight: flight)
         sending.removeAll { $0.id == id }
@@ -3640,8 +3721,10 @@ final class AgentChatModel {
     private func arrived(_ id: String, _ text: String?) -> String? {
         guard !sending.isEmpty else { return nil }
         let key = Self.normalized(text ?? "")
-        var at = sending.firstIndex { Self.normalized($0.text ?? "") == key }
-        if at == nil, text != nil, !queued.contains(where: { $0.id != id && Self.normalized($0.text) == key }) { at = 0 }
+        var at = sending.firstIndex { Self.normalized($0.text ?? "") == key && !redoWaits($0.id) }
+        if at == nil, text != nil, !queued.contains(where: { $0.id != id && Self.normalized($0.text) == key }) {
+            at = sending.firstIndex { !redoWaits($0.id) }
+        }
         guard let at else { return nil }
         let was = sending.remove(at: at).id
         sentAs[id] = was
@@ -3682,17 +3765,23 @@ final class AgentChatModel {
     /// A slash command's row is here. Only the bubble of that command goes:
     /// one typed on the computer says nothing of a message on its way.
     private func ran(_ item: HerdrChatItem) {
-        if let i = sending.firstIndex(where: { Self.stands(item, for: $0.text ?? "") }) { sending.remove(at: i) }
+        if let i = sending.firstIndex(where: { Self.stands(item, for: $0.text ?? "") && !redoWaits($0.id) }) { sending.remove(at: i) }
     }
 
     private func replace(with list: [HerdrChatItem]) {
         var seen = Set<String>()
         let list = list.filter { seen.insert($0.id).inserted }
-        items = list
+        all = list
         arrivals.at = [:]
         index = Dictionary(uniqueKeysWithValues: list.enumerated().map { ($1.id, $0) })
         pruneSentAs()
-        let had = Self.matched(sending, in: list, after: sentAfter, taken: Set(sentAs.keys))
+        var taken = Set(sentAs.keys)
+        if let r = redo, !r.waits {
+            // The transcript no longer has the old turn: there is nothing
+            // left to take away. Until then its messages are the old ones.
+            if let away = r.away(index, count: list.count) { taken.formUnion(list[away].map(\.id)) } else { redo = nil }
+        }
+        let had = Self.matched(sending.filter { !redoWaits($0.id) }, in: list, after: sentAfter, taken: taken)
         if !had.isEmpty {
             // A command is a notice there, drawn another way.
             for (sent, i) in had where list[i].kind == .user { sentAs[list[i].id] = sent }
@@ -3733,10 +3822,10 @@ final class AgentChatModel {
 
     private func upsert(_ item: HerdrChatItem) {
         if let i = index[item.id] {
-            items[i] = item
+            all[i] = item
         } else {
-            index[item.id] = items.count
-            items.append(item)
+            index[item.id] = all.count
+            all.append(item)
             if item.kind == .user {
                 // The queue's first: of the same words said twice, the one
                 // that waited is the one taken in.

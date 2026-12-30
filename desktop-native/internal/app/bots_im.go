@@ -20,6 +20,7 @@ import (
 	"github.com/yetone/alma/desktop-native/internal/api"
 	"github.com/yetone/alma/desktop-native/internal/i18n"
 	"github.com/yetone/alma/desktop-native/internal/lazyre"
+	"github.com/yetone/alma/desktop-native/internal/ledger"
 	"github.com/yetone/alma/desktop-native/internal/theme"
 )
 
@@ -408,7 +409,7 @@ func (a *App) botIMList(c *ui.Context, p *theme.Palette, ts *threadState, msgs [
 	a.botIMLoadEarlier(c, ts, msgs, ls)
 	ls.Key = func(i int) any {
 		if i >= 0 && i < len(rows) {
-			return rows[i].msg.ID
+			return ledger.SendKey(rows[i].msg)
 		}
 		return i
 	}
@@ -487,7 +488,7 @@ func (a *App) botIMListState(threadID string) *ui.ListState {
 // sender's avatar and name on a group's head — on the left for a bot, on the
 // right for the user.
 func (a *App) botIMRowView(c *ui.Context, p *theme.Palette, ts *threadState, r *botIMRow, avail float32) {
-	ui.Column(c.Key("im-row-" + r.msg.ID)).Shrink(0).Children(func() {
+	ui.Column(c.Key("im-row-" + ledger.SendKey(r.msg))).Shrink(0).Children(func() {
 		if r.sep != "" {
 			ui.Row(c.Key("im-sep")).Padding(6.5, 0, 6.5, 0).Justify(ui.Center).Children(func() {
 				ui.Text(c, r.sep).FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).Unselectable()

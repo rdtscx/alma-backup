@@ -6514,6 +6514,11 @@
             "groupByWorkspace": "按工作区分组",
             "groupByStatus": "按状态分组",
             "wsStyle": "工作区样式",
+            "filter": "筛选",
+            "unreadOnly": "仅未读",
+            "groupAndSort": "分组与排序",
+            "manageWorkspace": "管理 {{name}}",
+            "wsStyleFilter": "筛选图标",
             "wsStyleChips": "标签",
             "wsStyleCards": "卡片",
             "wsStyleDeck": "牌堆",
@@ -6556,6 +6561,8 @@
             "hintWorkspace": "工作区",
             "moreAgents": "安装更多智能体…",
             "defaultTip": "新建 {{agent}} 会话（右键选其他）",
+            "defaultTipIn": "在 {{name}} 新建 {{agent}} 会话（右键选其他）",
+            "in": "在 {{name}} 新建",
             "defaultBadge": "默认"
         },
         "sort": {
@@ -7340,7 +7347,10 @@
         "paneLeft": "左侧",
         "paneRight": "右侧",
         "paneTop": "上方",
-        "paneBottom": "下方"
+        "paneBottom": "下方",
+        "goneNote": "文件已经不在了，下面是这个聊天里写的内容。",
+        "unreachNote": "现在读不到这个文件，下面是这个聊天里写的内容。",
+        "allChanges": "显示全部 {{count}} 处改动"
     },
     "board": {
         "title": "看板",
@@ -7446,6 +7456,122 @@
             "openFailed": "无法打开 {{name}}",
             "prev": "上一张",
             "next": "下一张"
+        },
+        "worktreeBase": "工作树基准分支（可选）",
+        "view": {
+            "board": "看板",
+            "runs": "运行"
+        },
+        "overview": {
+            "short": "总览",
+            "title": "跨项目看板总览",
+            "empty": "当前没有进行中的卡片。"
+        },
+        "verify": {
+            "command": "验证命令",
+            "commandPh": "例如 go test ./... 或 pnpm test",
+            "metric": "目标指标（可选）",
+            "targetVal": "目标值",
+            "frozen": "冻结路径（禁止修改）",
+            "sectionTitle": "验证与自动驾驶",
+            "groupTitle": "自动验证",
+            "commandDesc": "由宿主直接执行并裁决每轮尝试",
+            "metricShort": "目标指标",
+            "metricDesc": "可选，填写指标名与目标值",
+            "frozenShort": "冻结路径",
+            "frozenDesc": "禁止智能体修改的文件",
+            "mode": "验证方式",
+            "modeAuto": "AI 自动",
+            "modeCustom": "自定义",
+            "autoDesc": "启动时由大模型结合项目与任务自动拟定验证命令并试跑锁定，无需手填",
+            "probeBtn": "试跑预览",
+            "autoBadge": "AI 自动",
+            "goalPh": "可选：用自然语言描述验收标准，例如：全部单测通过且构建无报错"
+        },
+        "autopilot": {
+            "enable": "自动驾驶（循环迭代直至验证通过）",
+            "keepOrRevert": "变好保留，变差自动回退",
+            "reviewGate": "独立代码审查",
+            "tracks": "并行分支",
+            "groupTitle": "迭代策略",
+            "enableShort": "启用自动驾驶",
+            "enableDesc": "无人值守循环迭代直至验证通过",
+            "keepOrRevertShort": "保优回退",
+            "reviewGateDesc": "由独立模型把关每次改动的逻辑与代码质量",
+            "tracksDesc": "在独立工作树中并行探索不同思路"
+        },
+        "runs": {
+            "emptyTitle": "暂无自动驾驶运行",
+            "emptyDesc": "在任意卡片点击「自动驾驶」，大模型会自动识别项目并生成验证方案。",
+            "configure": "自动驾驶设置",
+            "attempts": "次尝试",
+            "kept": "保留",
+            "undone": "已撤销",
+            "replay": "回放",
+            "stopReplay": "停止回放",
+            "pause": "暂停",
+            "resume": "继续",
+            "stop": "停止",
+            "attemptStrip": "尝试记录",
+            "waitingFirst": "等待首次验证检查点…",
+            "target": "目标 {{v}}",
+            "noMetricYet": "等待基线测量…",
+            "diff": "差异",
+            "diffTitle": "尝试变更差异",
+            "gitDiff": "Git 差异",
+            "verifyLog": "验证日志输出",
+            "reviewGate": "独立审查门禁",
+            "colNext": "下一步",
+            "colTrying": "尝试中",
+            "colKept": "已保留",
+            "addIdeaPh": "排队下一个思路…",
+            "addIdea": "加入队列",
+            "checkNow": "立即验证",
+            "undoneCount": "{{n}} 次已撤销",
+            "merge": "合并",
+            "openPr": "创建 PR",
+            "noKeptYet": "暂未保留新的改进。",
+            "viewRun": "查看运行",
+            "startAutopilot": "自动驾驶",
+            "startFailed": "无法启动自动驾驶：{{error}}",
+            "landed": "已合入 {{branch}}（{{result}}）",
+            "status": {
+                "running": "运行中",
+                "paused": "已暂停",
+                "completed": "已完成",
+                "stopped": "已停止",
+                "needs_you": "等你处理"
+            },
+            "baseline": "基线",
+            "crash": "失败",
+            "rejected": "未通过",
+            "rework": "返工",
+            "cost": "花费",
+            "reviewPass": "通过",
+            "reviewFail": "需修改",
+            "noUndoneYet": "暂无已撤销的尝试。",
+            "track": {
+                "editing": "编码中",
+                "verifying": "验证中",
+                "reviewing": "审查中",
+                "provisioning": "准备中",
+                "idle": "空闲"
+            },
+            "keptOfTotal": "保留 / 总尝试"
+        },
+        "dlg": {
+            "tabGeneral": "常规",
+            "basics": "基本信息",
+            "defaults": "默认执行",
+            "storage": "存储与归档",
+            "scheduling": "自动调度",
+            "autoRunDesc": "自动领取待办卡片并启动智能体",
+            "pauseDesc": "高峰时段暂停自动启动",
+            "followDesc": "自动跟踪卡片进展并汇报",
+            "worktreesDesc": "并行修改各自隔离，互不冲突",
+            "worktreeBase": "基准分支",
+            "worktreeBaseDesc": "新建工作树的起点引用",
+            "sync": "外部同步"
         }
     },
     "liveTranslate": {
@@ -7725,7 +7851,7 @@
         },
         "obj": {
             "remove": "移除",
-            "add": "添加一条命令，例如 go test ./..."
+            "add": "用自然语言描述验收目标，例如：全部单测通过且构建无报错"
         },
         "signoff": "审查签字",
         "filter": {
@@ -7929,6 +8055,15 @@
             "pincer": "按区域分头，同时开工",
             "race": "同题并做，择优留下",
             "cover": "每一步都有人把关"
+        },
+        "plainTerms": "使用常规工程术语",
+        "plain": {
+            "cmd": "负责人",
+            "eng": "开发",
+            "rev": "审查",
+            "sco": "探索",
+            "deploy": "开始运行",
+            "deleteTeam": "删除团队"
         }
     },
     "serverProblem": {

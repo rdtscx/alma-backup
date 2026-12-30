@@ -491,6 +491,7 @@ func quotaFit(marks []quotaShown, room float32, wide func(text string) float32) 
 	if len(marks) > quotaMarkMax {
 		marks = marks[:quotaMarkMax]
 	}
+	marks = slices.Clone(marks) // what is left out here is asked for again
 	for len(marks) > 0 {
 		need := float32(len(marks)-1) * quotaMarkSep
 		last := len(marks) - 1
@@ -515,6 +516,37 @@ func quotaFit(marks []quotaShown, room float32, wide func(text string) float32) 
 	return marks
 }
 
+// listed is the chosen accounts with their figures.
+func (g *quotaGlance) listed(list []*api.QuotaAccount) []quotaShown {
+	var marks []quotaShown
+	for _, q := range quotaChosen(list, g.pinned(), g.windows()) {
+		wins := g.windows()[q.ID]
+		if figs := quotaFigures(q, wins); len(figs) > 0 {
+			marks = append(marks, quotaShown{q, figs, len(wins) > 0})
+		}
+	}
+	return marks
+}
+
+func quotaWide(c *ui.Context) func(text string) float32 {
+	return func(text string) float32 {
+		tw, _ := c.MeasureText(0, ui.Span{Text: text, Size: 11, Weight: 500})
+		return tw + 1
+	}
+}
+
+// quotaRoomFor is how many figures a foot with room for that much shows.
+func (a *App) quotaRoomFor(c *ui.Context, f *quotaFrom, room float32) int {
+	if f == nil || len(f.accounts) == 0 {
+		return 0
+	}
+	n := 0
+	for _, m := range quotaFit(a.sb.quota.listed(quotaOrder(f.accounts)), room-2*quotaMarkPad, quotaWide(c)) {
+		n += len(m.figs)
+	}
+	return n
+}
+
 // quotaMarks draws as many of the chosen accounts as fit in a foot w wide
 // with taken of it in use.
 func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken float32) {
@@ -524,17 +556,7 @@ func (a *App) quotaMarks(c *ui.Context, p *theme.Palette, f *quotaFrom, w, taken
 		return
 	}
 	list := quotaOrder(f.accounts)
-	var marks []quotaShown
-	for _, q := range quotaChosen(list, g.pinned(), g.windows()) {
-		wins := g.windows()[q.ID]
-		if figs := quotaFigures(q, wins); len(figs) > 0 {
-			marks = append(marks, quotaShown{q, figs, len(wins) > 0})
-		}
-	}
-	marks = quotaFit(marks, w-taken-2*quotaMarkPad, func(text string) float32 {
-		tw, _ := c.MeasureText(0, ui.Span{Text: text, Size: 11, Weight: 500})
-		return tw + 1
-	})
+	marks := quotaFit(g.listed(list), w-taken-2*quotaMarkPad, quotaWide(c))
 	var tips []string
 	now := time.Now()
 	for _, m := range marks {

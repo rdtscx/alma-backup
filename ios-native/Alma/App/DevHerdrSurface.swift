@@ -23,6 +23,8 @@ import SwiftUI
 /// ALMA_DEV_HERDR_RECAP=1: a chat of the default fixture has a recap after
 /// its first turn, and asking for one makes another after its last reply,
 /// 2s on (as Claude Code's away summary); =none: the Mac is too old (404).
+/// ALMA_DEV_HERDR_ICONS=1: the Mac found a logo in alma's folder (w1); the
+/// other workspaces wear their letter.
 /// ALMA_DEV_HERDR_ARCHIVED=open: the Archived page opens; =0: none archived;
 /// =many: it opens with enough chats for its search field.
 /// ALMA_DEV_HERDR_MANY=1: dozens of chats over two months, with times.
@@ -468,6 +470,19 @@ enum DevHerdrFixture {
         ["id": "opusplan", "label": "Opus Plan Mode", "description": "Opus while planning, Sonnet while doing"],
         ["id": "haiku", "label": "Haiku", "efforts": []],
     ]
+
+    /// A project's logo as GET /api/herdr/workspace-icons sends one.
+    @MainActor static func logo() -> String {
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        let png = UIGraphicsImageRenderer(size: CGSize(width: 64, height: 64), format: format).pngData { c in
+            UIColor(red: 0.16, green: 0.45, blue: 0.86, alpha: 1).setFill()
+            c.fill(CGRect(x: 0, y: 0, width: 64, height: 64))
+            UIColor.white.setFill()
+            c.cgContext.fillEllipse(in: CGRect(x: 16, y: 16, width: 32, height: 32))
+        }
+        return "data:image/png;base64," + png.base64EncodedString()
+    }
 
     /// GET /api/herdr/landed: p1 has uncommitted changes beside its PR, p5's
     /// branch is 3 commits ahead of origin/main, p8's work is all in.
@@ -1738,6 +1753,8 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
             var recaps = DevHerdrFixture.recaps
             if method != "POST" { recaps.removeLast() }
             json = ["session_id": .string("s-" + pane), "recaps": .array(recaps), "made": .bool(method == "POST")]
+        } else if path.hasPrefix("/api/herdr/workspace-icons"), ProcessInfo.processInfo.environment["ALMA_DEV_HERDR_ICONS"] == "1" {
+            json = ["icons": ["w1": .string(await DevHerdrFixture.logo())]]
         } else if path.hasPrefix("/api/herdr/landed") {
             if ProcessInfo.processInfo.environment["ALMA_DEV_HERDR_LANDED"] == "none" { return HTTPResponse(status: 404, headers: [:], body: Data()) }
             json = ["landed": DevHerdrFixture.landed]

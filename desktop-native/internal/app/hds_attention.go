@@ -51,7 +51,7 @@ func (a *App) hdsPrefs() {
 	}
 	artPrefGet(hdsWsStylePref, &s.wsStyle)
 	if !hdsWsStyleOK(s.wsStyle) {
-		s.wsStyle = hdsWsChips
+		s.wsStyle = hdsWsFilter
 	}
 	artPrefGet(hdsSpaceSortPref, &s.spaceSort)
 	s.pinnedFolded = flag("alma.herdr.pinnedFolded")
@@ -286,8 +286,8 @@ func (a *App) hdsFoldSection(c *ui.Context, p *theme.Palette, key, label string,
 	})
 }
 
-// hdsFoldHead is a section's header: its name, its count while folded, and
-// a chevron. It reports a click. Modern looks draw it as Magpie's .nav-gl
+// hdsFoldHead is a section's header: its name, its count while folded (what
+// waits and what works always say how many), and a chevron. It reports a click. Modern looks draw it as Magpie's .nav-gl
 // (11px, 500, --muted), the chevron only while hovered or folded.
 func (a *App) hdsFoldHead(c *ui.Context, p *theme.Palette, key, label string, count int, blocked, folded bool) bool {
 	retro := w3On()
@@ -309,12 +309,16 @@ func (a *App) hdsFoldHead(c *ui.Context, p *theme.Palette, key, label string, co
 		} else {
 			hdsGroupLabel(c, p, label, fg)
 		}
-		if folded {
+		if folded || key == "ny" || key == "wk" {
 			ui.Row(c.Key(key + "-count")).Gap(5).AlignItems(ui.Center).Transition(hdsPop(.8)).Children(func() {
-				if blocked {
+				if blocked && folded {
 					hdsStatusDot(c, p, herdr.StatusBlocked, key+"-count")
 				}
-				ui.Text(c, strconv.Itoa(count)).FontSize(hdsSubFs()).LineHeight(17.0 / 11.5).FontFeatures("tnum").TextColor(fg)
+				if retro {
+					ui.Text(c, strconv.Itoa(count)).FontSize(11.5).LineHeight(17.0 / 11.5).FontFeatures("tnum").TextColor(fg)
+				} else { // on the label's line
+					hdsGroupLabel(c, p, strconv.Itoa(count), fg).FontFeatures("tnum")
+				}
 			})
 		}
 		ui.Box(c).Grow(1)

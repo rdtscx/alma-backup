@@ -6478,6 +6478,11 @@
             "groupByWorkspace": "按工作區分組",
             "groupByStatus": "按狀態分組",
             "wsStyle": "工作區樣式",
+            "filter": "篩選",
+            "unreadOnly": "僅未讀",
+            "groupAndSort": "分組與排序",
+            "manageWorkspace": "管理 {{name}}",
+            "wsStyleFilter": "篩選圖示",
             "wsStyleChips": "標籤",
             "wsStyleCards": "卡片",
             "wsStyleDeck": "牌堆",
@@ -6518,6 +6523,8 @@
             "hintWorkspace": "工作區",
             "moreAgents": "安裝更多代理程式…",
             "defaultTip": "新增 {{agent}} 工作階段（右鍵選其他）",
+            "defaultTipIn": "在 {{name}} 新增 {{agent}} 工作階段（右鍵選其他）",
+            "in": "在 {{name}} 新增",
             "defaultBadge": "預設"
         },
         "sort": {
@@ -7278,7 +7285,10 @@
         "paneLeft": "左側",
         "paneRight": "右側",
         "paneTop": "上方",
-        "paneBottom": "下方"
+        "paneBottom": "下方",
+        "goneNote": "檔案已經不在了，下面是這個聊天裡寫的內容。",
+        "unreachNote": "現在讀不到這個檔案，下面是這個聊天裡寫的內容。",
+        "allChanges": "顯示全部 {{count}} 處改動"
     },
     "board": {
         "title": "看板",
@@ -7384,6 +7394,122 @@
             "openFailed": "無法開啟 {{name}}",
             "prev": "上一張",
             "next": "下一張"
+        },
+        "worktreeBase": "工作樹基準分支（選填）",
+        "view": {
+            "board": "看板",
+            "runs": "執行"
+        },
+        "overview": {
+            "short": "總覽",
+            "title": "跨專案看板總覽",
+            "empty": "目前沒有進行中的卡片。"
+        },
+        "verify": {
+            "command": "驗證指令",
+            "commandPh": "例如 go test ./... 或 pnpm test",
+            "metric": "目標指標（選填）",
+            "targetVal": "目標值",
+            "frozen": "凍結路徑（禁止修改）",
+            "sectionTitle": "驗證與自動駕駛",
+            "groupTitle": "自動驗證",
+            "commandDesc": "由宿主直接執行並裁決每輪嘗試",
+            "metricShort": "目標指標",
+            "metricDesc": "選填，指標名稱與目標值",
+            "frozenShort": "凍結路徑",
+            "frozenDesc": "禁止代理修改的檔案",
+            "mode": "驗證方式",
+            "modeAuto": "AI 自動",
+            "modeCustom": "自訂",
+            "autoDesc": "啟動時由大模型結合專案與任務自動擬定驗證命令並試跑鎖定，無需手填",
+            "probeBtn": "試跑預覽",
+            "autoBadge": "AI 自動",
+            "goalPh": "選填：用自然語言描述驗收標準，例如：全部單測通過且建置無錯誤"
+        },
+        "autopilot": {
+            "enable": "自動駕駛（迭代直至驗證通過）",
+            "keepOrRevert": "改善保留，退步自動還原",
+            "reviewGate": "獨立程式碼審查",
+            "tracks": "並行分支",
+            "groupTitle": "迭代策略",
+            "enableShort": "啟用自動駕駛",
+            "enableDesc": "無人值守循環迭代直至驗證通過",
+            "keepOrRevertShort": "保優回退",
+            "reviewGateDesc": "由獨立模型把關每次改動的邏輯與品質",
+            "tracksDesc": "在獨立工作樹中並行探索思路"
+        },
+        "runs": {
+            "emptyTitle": "尚無自動駕駛執行紀錄",
+            "emptyDesc": "在任意卡片點擊「自動駕駛」，大模型會自動識別專案並產生驗證方案。",
+            "configure": "自動駕駛設定",
+            "attempts": "次嘗試",
+            "kept": "保留",
+            "undone": "已還原",
+            "replay": "重播",
+            "stopReplay": "停止重播",
+            "pause": "暫停",
+            "resume": "繼續",
+            "stop": "停止",
+            "attemptStrip": "嘗試記錄",
+            "waitingFirst": "等待首次驗證檢查點…",
+            "target": "目標 {{v}}",
+            "noMetricYet": "等待基準測量…",
+            "diff": "差異",
+            "diffTitle": "嘗試變更差異",
+            "gitDiff": "Git 差異",
+            "verifyLog": "驗證輸出紀錄",
+            "reviewGate": "獨立審查閘道",
+            "colNext": "下一步",
+            "colTrying": "嘗試中",
+            "colKept": "已保留",
+            "addIdeaPh": "排隊下一個想法…",
+            "addIdea": "加入佇列",
+            "checkNow": "立即驗證",
+            "undoneCount": "{{n}} 次已還原",
+            "merge": "合併",
+            "openPr": "建立 PR",
+            "noKeptYet": "尚未保留新的改進。",
+            "viewRun": "檢視執行",
+            "startAutopilot": "自動駕駛",
+            "startFailed": "無法啟動自動駕駛：{{error}}",
+            "landed": "已併入 {{branch}}（{{result}}）",
+            "status": {
+                "running": "執行中",
+                "paused": "已暫停",
+                "completed": "已完成",
+                "stopped": "已停止",
+                "needs_you": "等你處理"
+            },
+            "baseline": "基線",
+            "crash": "失敗",
+            "rejected": "未通過",
+            "rework": "返工",
+            "cost": "花費",
+            "reviewPass": "通過",
+            "reviewFail": "需修改",
+            "noUndoneYet": "暫無已撤銷的嘗試。",
+            "track": {
+                "editing": "編碼中",
+                "verifying": "驗證中",
+                "reviewing": "審查中",
+                "provisioning": "準備中",
+                "idle": "空閒"
+            },
+            "keptOfTotal": "保留 / 總嘗試"
+        },
+        "dlg": {
+            "tabGeneral": "一般",
+            "basics": "基本資訊",
+            "defaults": "預設執行",
+            "storage": "儲存與封存",
+            "scheduling": "自動排程",
+            "autoRunDesc": "自動領取待辦卡片並啟動代理",
+            "pauseDesc": "尖峰時段暫停自動啟動",
+            "followDesc": "自動追蹤進度並回報",
+            "worktreesDesc": "並行修改彼此隔離，互不衝突",
+            "worktreeBase": "基準分支",
+            "worktreeBaseDesc": "新工作樹的起點參照",
+            "sync": "外部同步"
         }
     },
     "liveTranslate": {
@@ -7653,7 +7779,7 @@
         },
         "obj": {
             "remove": "移除",
-            "add": "新增一條指令，例如 go test ./..."
+            "add": "用自然語言描述驗收目標，例如：全部單測通過且建置無錯誤"
         },
         "signoff": "審查簽字",
         "filter": {
@@ -7853,6 +7979,15 @@
             "pincer": "按區域分頭，同時開工",
             "race": "同題並做，擇優留下",
             "cover": "每一步都有人把關"
+        },
+        "plainTerms": "使用常規工程術語",
+        "plain": {
+            "cmd": "負責人",
+            "eng": "開發",
+            "rev": "審查",
+            "sco": "探索",
+            "deploy": "開始執行",
+            "deleteTeam": "刪除團隊"
         }
     },
     "bots": {

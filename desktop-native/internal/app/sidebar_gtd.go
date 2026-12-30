@@ -424,7 +424,6 @@ func (a *App) sbGtdCard(c *ui.Context, p *theme.Palette, op float32) {
 	card.Children(func() {
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
 		if !collapsed {
-			a.rcHostBar(c, p, 0) // whose chat: this computer or another (rc_host.go)
 			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
 		}
 		if collapsed {

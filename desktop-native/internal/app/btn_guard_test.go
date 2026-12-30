@@ -47,7 +47,6 @@ var btnGuardAllow = map[string]bool{
 	"chatview_team.go:cvTeamHitRow":               true,
 	"chatview_team.go:cvTeamInviteBlock":          true,
 	"chatview_title.go:cvMeta":                    true,
-	"chatview_updater.go:cvUpdateBadgeButton":     true,
 	"composer.go:cmpSubmitButton":                 true,
 	"composer_caps.go:cmpSkillRow":                true,
 	"composer_caps.go:cmpToolCell":                true,
@@ -79,6 +78,7 @@ var btnGuardAllow = map[string]bool{
 	"qw_pa_runner.go:uploader":                    true,
 	"qw_share.go:qwShareRow":                      true,
 	"recovery_chip.go:msgRecovery":                true,
+	"sb_foot_computer.go:hdsHostItem":             true, // a menu row
 	"settings_channels.go:chChannelCombo":         true,
 	"settings_channels.go:chModelPopover":         true,
 	"settings_general.go:appIconChoice":           true,

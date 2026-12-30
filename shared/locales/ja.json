@@ -6491,6 +6491,11 @@
             "groupByWorkspace": "ワークスペースでまとめる",
             "groupByStatus": "状態でまとめる",
             "wsStyle": "ワークスペースの表示",
+            "filter": "フィルター",
+            "unreadOnly": "未読のみ",
+            "groupAndSort": "グループと並べ替え",
+            "manageWorkspace": "{{name}} を管理",
+            "wsStyleFilter": "フィルターアイコン",
             "wsStyleChips": "チップ",
             "wsStyleCards": "カード",
             "wsStyleDeck": "デッキ",
@@ -6533,6 +6538,8 @@
             "hintWorkspace": "ワークスペース",
             "moreAgents": "エージェントを追加…",
             "defaultTip": "新しい {{agent}} チャット（右クリックでメニュー）",
+            "defaultTipIn": "{{name}} に新しい {{agent}} チャット（右クリックでメニュー）",
+            "in": "{{name}} に新規作成",
             "defaultBadge": "既定"
         },
         "sort": {
@@ -7317,7 +7324,10 @@
         "paneLeft": "左",
         "paneRight": "右",
         "paneTop": "上",
-        "paneBottom": "下"
+        "paneBottom": "下",
+        "goneNote": "このファイルはもうありません。以下はこのチャットで書かれた内容です。",
+        "unreachNote": "このファイルは今読み込めません。以下はこのチャットで書かれた内容です。",
+        "allChanges": "{{count}} 件の変更をすべて表示"
     },
     "board": {
         "title": "ボード",
@@ -7423,6 +7433,122 @@
             "openFailed": "{{name}} を開けませんでした",
             "prev": "前へ",
             "next": "次へ"
+        },
+        "worktreeBase": "ワークツリーのベース参照（任意）",
+        "view": {
+            "board": "ボード",
+            "runs": "実行"
+        },
+        "overview": {
+            "short": "全体",
+            "title": "全ボード概要",
+            "empty": "進行中のカードはありません。"
+        },
+        "verify": {
+            "command": "検証コマンド",
+            "commandPh": "例: go test ./... または pnpm test",
+            "metric": "目標指標（任意）",
+            "targetVal": "目標値",
+            "frozen": "変更禁止パス",
+            "sectionTitle": "検証とオートパイロット",
+            "groupTitle": "確定的な検証",
+            "commandDesc": "ホストが直接実行して各試行を判定",
+            "metricShort": "目標指標",
+            "metricDesc": "任意のベンチマーク指標と目標値",
+            "frozenShort": "凍結パス",
+            "frozenDesc": "エージェントが編集できないファイル",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto",
+            "goalPh": "Optional: describe in plain language what counts as passing"
+        },
+        "autopilot": {
+            "enable": "オートパイロット（検証通過まで反復）",
+            "keepOrRevert": "改善を保持し、後退を元に戻す",
+            "reviewGate": "ゼロコンテキスト審査ゲート",
+            "tracks": "並列トラック",
+            "groupTitle": "オートパイロット方針",
+            "enableShort": "オートパイロット",
+            "enableDesc": "検証に通るまで自動で反復",
+            "keepOrRevertShort": "改善を保持・悪化を戻す",
+            "reviewGateDesc": "独立レビュアーが差分を検査",
+            "tracksDesc": "別々の worktree で並行探索"
+        },
+        "runs": {
+            "emptyTitle": "オートパイロットの実行はまだありません",
+            "emptyDesc": "ボードまたはカードに検証コマンドを設定すると、無人で改善・ロールバックの反復を実行できます。",
+            "configure": "検証を設定",
+            "attempts": "試行",
+            "kept": "採用",
+            "undone": "取消",
+            "replay": "リプレイ",
+            "stopReplay": "リプレイ停止",
+            "pause": "一時停止",
+            "resume": "再開",
+            "stop": "停止",
+            "attemptStrip": "試行タイムライン",
+            "waitingFirst": "最初のチェックポイントを待機中…",
+            "target": "目標 {{v}}",
+            "noMetricYet": "ベースライン計測中…",
+            "diff": "差分",
+            "diffTitle": "試行の差分",
+            "gitDiff": "Git 差分",
+            "verifyLog": "検証ログ",
+            "reviewGate": "審査ゲート",
+            "colNext": "次",
+            "colTrying": "試行中",
+            "colKept": "採用済み",
+            "addIdeaPh": "次のアイデアを追加…",
+            "addIdea": "キューに追加",
+            "checkNow": "今すぐ検証",
+            "undoneCount": "{{n}} 件取消",
+            "merge": "マージ",
+            "openPr": "PR を作成",
+            "noKeptYet": "採用された改善はまだありません。",
+            "viewRun": "実行を見る",
+            "startAutopilot": "オートパイロット",
+            "startFailed": "オートパイロットを開始できませんでした: {{error}}",
+            "landed": "{{branch}} を統合しました ({{result}})",
+            "status": {
+                "running": "実行中",
+                "paused": "一時停止",
+                "completed": "完了",
+                "stopped": "停止",
+                "needs_you": "確認が必要"
+            },
+            "baseline": "ベースライン",
+            "crash": "失敗",
+            "rejected": "却下",
+            "rework": "手直し",
+            "cost": "コスト",
+            "reviewPass": "合格",
+            "reviewFail": "要修正",
+            "noUndoneYet": "取り消された試行はありません。",
+            "track": {
+                "editing": "編集中",
+                "verifying": "検証中",
+                "reviewing": "レビュー中",
+                "provisioning": "準備中",
+                "idle": "待機"
+            },
+            "keptOfTotal": "採用 / 総試行"
+        },
+        "dlg": {
+            "tabGeneral": "一般",
+            "basics": "基本",
+            "defaults": "デフォルト",
+            "storage": "保存とアーカイブ",
+            "scheduling": "自動実行",
+            "autoRunDesc": "To do カードを自動で開始",
+            "pauseDesc": "ピーク時間帯は自動開始を停止",
+            "followDesc": "進捗を追跡してレポート",
+            "worktreesDesc": "並列編集を別ブランチに分離",
+            "worktreeBase": "ベース参照",
+            "worktreeBaseDesc": "新しい worktree の起点",
+            "sync": "同期"
         }
     },
     "liveTranslate": {
@@ -7702,7 +7828,7 @@
         },
         "obj": {
             "remove": "削除",
-            "add": "コマンドを追加（例：go test ./...）"
+            "add": "Describe what counts as done, e.g. all unit tests pass and build succeeds"
         },
         "signoff": "レビュアーの承認",
         "filter": {
@@ -7906,6 +8032,15 @@
             "pincer": "領域ごとに分けて同時に",
             "race": "同じ課題を並走、最良を採用",
             "cover": "一歩ごとにチェック"
+        },
+        "plainTerms": "標準エンジニア用語を使う",
+        "plain": {
+            "cmd": "リード",
+            "eng": "ビルダー",
+            "rev": "レビュアー",
+            "sco": "探索",
+            "deploy": "実行を開始",
+            "deleteTeam": "チームを削除"
         }
     },
     "serverProblem": {

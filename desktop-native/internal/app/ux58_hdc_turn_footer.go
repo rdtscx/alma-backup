@@ -118,15 +118,19 @@ func (a *App) ux58ReplyActions(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, i
 	copyKey := "ux58:" + id
 	ttsKey := "hdc:" + id
 	menuKey := "ux58:" + id
+	ltKey := menuKey
+	if ps != nil {
+		ltKey = ps.key + ":" + id
+	}
 	mm := &a.hdcSt().msgMenu
 	acts := ui.Row(c.Key("acts")).Gap(3.25).AlignItems(ui.Center)
 	if ps != nil && ps.readOnly {
-		toolbarFade(acts, hovered || a.ux21Copied(c, copyKey) || a.hdcTTSActive(ttsKey))
+		toolbarFade(acts, hovered || a.ux21Copied(c, copyKey) || a.hdcTTSActive(ttsKey) || a.ltMenuOpen(ltKey))
 		acts.Children(func() {
 			btn := ghostIcon{w: iconBtn, radius: radiusXl, icon: 9.8, fg: p.MutedForeground, hoverBg: p.Muted.Alpha(.5)}
 			a.ux58Copy(c, p, copyKey, text)
 			a.hdcReadAloud(c, p, btn, ttsKey, text)
-			a.ltButton(c, p, btn)
+			a.ltButton(c, p, btn, ltKey) // lt_menu.go
 			if !at.IsZero() {
 				ui.Row(c).MarginStart(3.25).AlignItems(ui.Center).Children(func() {
 					ux58Time(c, p, at)
@@ -135,7 +139,7 @@ func (a *App) ux58ReplyActions(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, i
 		})
 		return
 	}
-	toolbarFade(acts, hovered || a.ux21Copied(c, copyKey) || a.hdcTTSActive(ttsKey) || mm.open == menuKey)
+	toolbarFade(acts, hovered || a.ux21Copied(c, copyKey) || a.hdcTTSActive(ttsKey) || mm.open == menuKey || a.ltMenuOpen(ltKey))
 	acts.Children(func() {
 		btn := ghostIcon{w: iconBtn, radius: radiusXl, icon: 9.8, fg: p.MutedForeground, hoverBg: p.Muted.Alpha(.5)}
 		if reply != nil {
@@ -145,7 +149,7 @@ func (a *App) ux58ReplyActions(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, i
 		}
 		a.ux58Copy(c, p, copyKey, text)
 		a.hdcReadAloud(c, p, btn, ttsKey, text)
-		a.ltButton(c, p, btn) // lt_live.go: Original → Bilingual → Translation
+		a.ltButton(c, p, btn, ltKey) // lt_menu.go
 		canRewind := ps != nil && hdcRewindable(ps.sel) && turnUser != nil
 		if canRewind {
 			busy := a.hdcSt().draft(ps.key).sending

@@ -42,7 +42,9 @@ struct WorkspaceFace: Identifiable, Equatable {
     var icon: UIImage? = nil
 
     /// The serif letter on the card.
-    var mono: String {
+    var mono: String { Self.letter(label) }
+
+    static func letter(_ label: String) -> String {
         guard let first = label.first else { return "" }
         return String(first).uppercased()
     }
@@ -81,6 +83,37 @@ struct WorkspaceFace: Identifiable, Equatable {
             ))
         }
         return faces
+    }
+}
+
+/// A workspace's mark beside a line of small type (an agent chat's title):
+/// what its card shows, the project's own logo, else its letter on a quiet
+/// tile. No taller than the line, so the title's glass keeps its height.
+struct WorkspaceMark: View {
+    var icon: UIImage?
+    var letter: String
+    @ScaledMetric(relativeTo: .caption2) private var size: CGFloat = 12
+
+    var body: some View {
+        Group {
+            if let icon {
+                Image(uiImage: icon)
+                    .resizable()
+                    .interpolation(.high)
+                    .scaledToFit()
+                    .frame(width: size, height: size)
+                    .clipShape(RoundedRectangle(cornerRadius: size * 0.23, style: .continuous))
+            } else if !letter.isEmpty {
+                RoundedRectangle(cornerRadius: size * 0.25, style: .continuous)
+                    .fill(Theme.Text.primary.opacity(0.1))
+                    .frame(width: size, height: size)
+                    .overlay { Text(letter).font(.system(size: size * 0.67, weight: .semibold)) }
+            } else {
+                Image(systemName: "folder.fill")
+            }
+        }
+        // The project's name is read out beside it.
+        .accessibilityHidden(true)
     }
 }
 

@@ -97,6 +97,9 @@ type cvSplitPane struct {
 	// build entered its own thread every frame, closing the model menu
 	// and dropping a queued message's edit (Discord: wembyfmvp)
 	cmpLastKey string
+	// per-pane typing/retry/compaction state (y2Sync): shared, two visible
+	// panes reset a.y2 every frame and spammed GET context-usage at 60-120Hz.
+	y2 y2State
 
 	// in is true while the pane's state is swapped in, and outer the pane
 	// that was then (App.cvPane)
@@ -1197,6 +1200,7 @@ func (a *App) cvSplitSwap(pc *cvSplitPane, current string) {
 	a.modelMenuH, pc.modelMenuH = pc.modelMenuH, a.modelMenuH
 	a.modelPres, pc.modelPres = pc.modelPres, a.modelPres
 	a.cmp.lastKey, pc.cmpLastKey = pc.cmpLastKey, a.cmp.lastKey
+	a.y2, pc.y2 = pc.y2, a.y2
 }
 
 // cvHere remembers the chat view state in use now, a pane's while the pane is

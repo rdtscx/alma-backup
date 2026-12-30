@@ -6529,6 +6529,11 @@
             "groupByWorkspace": "Group by workspace",
             "groupByStatus": "Group by status",
             "wsStyle": "Workspace style",
+            "filter": "Filter",
+            "unreadOnly": "Unread only",
+            "groupAndSort": "Group and sort",
+            "manageWorkspace": "Manage {{name}}",
+            "wsStyleFilter": "Filter icon",
             "wsStyleChips": "Chips",
             "wsStyleCards": "Cards",
             "wsStyleDeck": "Deck",
@@ -6571,6 +6576,8 @@
             "hintWorkspace": "workspace",
             "moreAgents": "Install more agents…",
             "defaultTip": "New {{agent}} chat (right-click for menu)",
+            "defaultTipIn": "New {{agent}} chat in {{name}} (right-click for menu)",
+            "in": "New in {{name}}",
             "defaultBadge": "Default"
         },
         "sort": {
@@ -7364,7 +7371,10 @@
         "paneLeft": "Left",
         "paneRight": "Right",
         "paneTop": "Top",
-        "paneBottom": "Bottom"
+        "paneBottom": "Bottom",
+        "goneNote": "This file isn't there anymore. Below is what this chat wrote.",
+        "unreachNote": "This file can't be read right now. Below is what this chat wrote.",
+        "allChanges": "Show all {{count}} changes"
     },
     "board": {
         "title": "Boards",
@@ -7470,6 +7480,122 @@
             "openFailed": "Couldn't open {{name}}",
             "prev": "Previous",
             "next": "Next"
+        },
+        "worktreeBase": "Worktree base ref (optional)",
+        "view": {
+            "board": "Board",
+            "runs": "Runs"
+        },
+        "overview": {
+            "short": "All",
+            "title": "All boards overview",
+            "empty": "No cards in progress across your boards."
+        },
+        "verify": {
+            "command": "Verification command",
+            "commandPh": "e.g. go test ./... or pnpm test",
+            "metric": "Target metric (optional)",
+            "targetVal": "Target",
+            "frozen": "Frozen paths (immutable)",
+            "sectionTitle": "Verification & Autopilot",
+            "groupTitle": "Auto verification",
+            "commandDesc": "Executed directly by the host to judge each attempt",
+            "metricShort": "Target metric",
+            "metricDesc": "Optional benchmark metric and goal",
+            "frozenShort": "Frozen paths",
+            "frozenDesc": "Files agents must not edit",
+            "mode": "Verification",
+            "modeAuto": "AI Auto",
+            "modeCustom": "Custom",
+            "autoDesc": "AI automatically chooses and dry-runs the right check for each task",
+            "probeBtn": "Preview & test",
+            "autoBadge": "AI Auto",
+            "goalPh": "Optional: describe in plain language what counts as passing"
+        },
+        "autopilot": {
+            "enable": "Autopilot (iterate until verified)",
+            "keepOrRevert": "Keep improvements, undo regressions",
+            "reviewGate": "Independent code review",
+            "tracks": "Parallel branches",
+            "groupTitle": "Autopilot policy",
+            "enableShort": "Autopilot",
+            "enableDesc": "Iterate unattended until verification passes",
+            "keepOrRevertShort": "Keep or revert",
+            "reviewGateDesc": "Independent reviewer checks each diff",
+            "tracksDesc": "Explore ideas simultaneously in separate worktrees"
+        },
+        "runs": {
+            "emptyTitle": "No Autopilot runs yet",
+            "emptyDesc": "Start Autopilot on any card — AI will automatically choose and verify the right check for your project.",
+            "configure": "Autopilot settings",
+            "attempts": "attempts",
+            "kept": "kept",
+            "undone": "undone",
+            "replay": "Replay",
+            "stopReplay": "Stop replay",
+            "pause": "Pause",
+            "resume": "Resume",
+            "stop": "Stop",
+            "attemptStrip": "Attempt timeline",
+            "waitingFirst": "Waiting for first checkpoint…",
+            "target": "Target {{v}}",
+            "noMetricYet": "Waiting for baseline measurement…",
+            "diff": "Diff",
+            "diffTitle": "Attempt Diff",
+            "gitDiff": "Git Diff",
+            "verifyLog": "Verification Output",
+            "reviewGate": "Review Gate",
+            "colNext": "Next",
+            "colTrying": "Trying",
+            "colKept": "Kept",
+            "addIdeaPh": "Queue next idea…",
+            "addIdea": "Add to queue",
+            "checkNow": "Verify now",
+            "undoneCount": "{{n}} undone",
+            "merge": "Merge",
+            "openPr": "Open PR",
+            "noKeptYet": "No improvements kept yet.",
+            "viewRun": "View Run",
+            "startAutopilot": "Autopilot",
+            "startFailed": "Couldn't start Autopilot: {{error}}",
+            "landed": "Landed {{branch}} ({{result}})",
+            "status": {
+                "running": "Running",
+                "paused": "Paused",
+                "completed": "Completed",
+                "stopped": "Stopped",
+                "needs_you": "Needs you"
+            },
+            "baseline": "Baseline",
+            "crash": "Failed",
+            "rejected": "Rejected",
+            "rework": "Rework",
+            "cost": "Cost",
+            "reviewPass": "Pass",
+            "reviewFail": "Rework",
+            "noUndoneYet": "No reverted attempts.",
+            "track": {
+                "editing": "Editing",
+                "verifying": "Verifying",
+                "reviewing": "Reviewing",
+                "provisioning": "Preparing",
+                "idle": "Idle"
+            },
+            "keptOfTotal": "Kept / Total"
+        },
+        "dlg": {
+            "tabGeneral": "General",
+            "basics": "Basics",
+            "defaults": "Defaults",
+            "storage": "Storage",
+            "scheduling": "Scheduling",
+            "autoRunDesc": "Pick up To do cards automatically",
+            "pauseDesc": "Skip auto-run during peak hours",
+            "followDesc": "Track progress and report updates",
+            "worktreesDesc": "Isolate parallel edits on separate branches",
+            "worktreeBase": "Base ref",
+            "worktreeBaseDesc": "Starting ref for new worktrees",
+            "sync": "Sync"
         }
     },
     "liveTranslate": {
@@ -7749,7 +7875,7 @@
         },
         "obj": {
             "remove": "Remove",
-            "add": "Add a command, e.g. go test ./..."
+            "add": "Describe what counts as done, e.g. all unit tests pass and build succeeds"
         },
         "signoff": "The reviewer signs off",
         "filter": {
@@ -7953,6 +8079,15 @@
             "pincer": "Split by area, all at once",
             "race": "Same task, the best one kept",
             "cover": "Every step checked"
+        },
+        "plainTerms": "Plain engineering terms",
+        "plain": {
+            "cmd": "Lead",
+            "eng": "Builder",
+            "rev": "Reviewer",
+            "sco": "Explorer",
+            "deploy": "Start run",
+            "deleteTeam": "Delete team"
         }
     },
     "serverProblem": {

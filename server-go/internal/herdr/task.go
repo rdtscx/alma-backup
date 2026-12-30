@@ -765,6 +765,12 @@ type taskRequest struct {
 	// worktree opens the new chat in a git worktree and branch of its own,
 	// made from its folder (a board that gives each card one).
 	worktree bool
+	// worktreeBase overrides the branch/ref the new worktree starts from.
+	worktreeBase string
+	// account selects a configured Claude Code or Codex login id.
+	account string
+	// env injects sanitized custom env vars (e.g. PORT, CUDA_VISIBLE_DEVICES).
+	env map[string]string
 }
 
 type taskResult struct {
@@ -1056,9 +1062,10 @@ func withSkipPermissions(agent string, args []string) []string {
 	return append(flags, args...)
 }
 
-// startAgent opens an agent in a fresh pane with args; the name herdr knows
-// it by, "" when it typed the command instead.
-func (h *hubSession) startAgent(pane, agent string, args []string) (string, error) {
+// startAgent opens an agent in a fresh pane with args, optional account id and
+// sanitized env vars; returns the name herdr knows it by, "" when it typed the
+// command instead.
+func (h *hubSession) startAgent(pane, agent string, args []string, account string, env map[string]string) (string, error) {
 	name := agent + "-" + h.s.randHex()
 	if h.s.skipPermissions(h.ctx) {
 		args = withSkipPermissions(agent, args)
@@ -1078,6 +1085,12 @@ func (h *hubSession) startAgent(pane, agent string, args []string) (string, erro
 		p.Set("pane_id", pane)
 		if len(args) > 0 {
 			p.Set("args", strs(args))
+		}
+		if account != "" {
+			p.Set("account", account)
+		}
+		if eo := envObj(env); eo != nil {
+			p.Set("env", eo)
 		}
 		_, _, err := h.call("agent.start", p, 40_000)
 		if err == nil {
@@ -1272,7 +1285,11 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 	// workspace's choice for the chats made by hand stays as it is.
 	inWorktree := func(p *jsonx.Object) {
 		if req.worktree {
-			p.Set("worktree", obj("once", true))
+			wt := obj("once", true)
+			if req.worktreeBase != "" {
+				wt.Set("base", req.worktreeBase)
+			}
+			p.Set("worktree", wt)
 		}
 	}
 	if ws != nil {
@@ -1382,7 +1399,7 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 	name := ""
 	if !req.asleep {
 		var err error
-		if name, err = h.startAgent(pane, agent, req.args); err != nil {
+		if name, err = h.startAgent(pane, agent, req.args, req.account, req.env); err != nil {
 			h.dropBlank(pane, err)
 			return nil, err
 		}

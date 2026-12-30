@@ -152,18 +152,40 @@ func (a *App) w5ImageMenu(c *ui.Context, el ui.Element, pic *cvTeamPic, u, name,
 	})
 }
 
+func (a *App) w5ProseWidth() float32 {
+	st := a.w5()
+	if st.mdWByThread != nil {
+		if w, ok := st.mdWByThread[a.current]; ok && w > 0 {
+			return w
+		}
+	}
+	return st.mdW
+}
+
 // w5ProseW keeps r's width, the assistant's prose column at the last
 // layout, for images within text to fit it (InlineImage sizes them as it
 // builds, before layout); a new width builds the prose again. Inline images
-// are capped at w5InlineImgMaxW, so column changes above that width never
-// resize any image and must not invalidate markdown paragraph caches.
+// are capped at w5InlineImgMaxW, quantized to whole DIPs, and tracked per
+// thread so split panes / side chat with different widths never ping-pong
+// prose.Revision++ at 120fps.
 func (a *App) w5ProseW(c *ui.Context, r ui.Rect) {
 	if r.W <= 0 {
 		return
 	}
-	w := min(r.W, w5InlineImgMaxW)
-	if w != a.w5().mdW {
-		a.w5().mdW = w
+	w := float32(int(min(r.W, w5InlineImgMaxW) + 0.5))
+	st := a.w5()
+	if st.mdWByThread == nil {
+		st.mdWByThread = map[string]float32{}
+	}
+	prev, had := st.mdWByThread[a.current]
+	if !had {
+		prev = st.mdW
+	}
+	if w != prev {
+		st.mdWByThread[a.current] = w
+		if a.cvPane == nil {
+			st.mdW = w
+		}
 		a.msgState().prose.Revision++
 		c.Services().Invalidate()
 	}
@@ -201,7 +223,7 @@ func (a *App) w5MdOptions(p *theme.Palette, s *msgUIState) {
 		if wh := a.w5().winH; local && wh > 0 && h > wh*.6 {
 			w, h = w*wh*.6/h, wh*.6
 		}
-		if cw := a.w5().mdW; cw > 0 && w > cw {
+		if cw := a.w5ProseWidth(); cw > 0 && w > cw {
 			w, h = cw, h*cw/w // a narrow window's column (w5ProseW)
 		}
 		src := pic.src

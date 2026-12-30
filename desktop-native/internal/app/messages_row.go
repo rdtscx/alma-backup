@@ -119,12 +119,15 @@ func (a *App) msgMarkdown(p *theme.Palette) *msgUIState {
 	s.prose.Theme = &pth
 	s.prose.Block = a.msgImageBlock(p)
 	s.prose.Overlay = a.msgTableOverlay(p)
-	// chat.singleDollarTextMath: $x$ is math too (remark-math's
-	// singleDollarTextMath), in the reply and its thinking.
+	// Enable ExtDashRules (so ---- under a paragraph is a thematic break, not a
+	// sudden streaming Setext h2) and ExtDoubleTildeStrike (so ~/path~ prose
+	// doesn't turn into strikethrough), matching mzUserExtensions.
+	proseExt := parser.Default | parser.ExtDashRules | parser.ExtDoubleTildeStrike
 	if dollar {
-		s.prose.Extensions = parser.Default | parser.ExtDollarMath
-		s.think.Extensions = s.prose.Extensions
+		proseExt |= parser.ExtDollarMath
 	}
+	s.prose.Extensions = proseExt
+	s.think.Extensions = proseExt
 	msgCopyOptions(&s.code, &a.md)
 	s.code.CodeBlock = func(c *ui.Context, b *markdown.CodeBlockView) {
 		// pre p-4: Body pads em(0.25) on top.
@@ -577,7 +580,7 @@ func msgWorkedDivider(c *ui.Context, p *theme.Palette, dur string) {
 func (a *App) msgHoverActions(c *ui.Context, p *theme.Palette, ts *threadState, m *api.Message, d *msgDerived, hovered bool) {
 	btn := ghostIcon{w: iconBtn, radius: radiusXl, icon: 9.8, fg: p.MutedForeground, hoverBg: p.Muted.Alpha(.5)}
 	row := ui.Row(c).Height(iconBtn).Gap(3.25).AlignItems(ui.Center)
-	toolbarFade(row, hovered || a.msgMenu == m.ID || a.mxMemOpen(m) || a.n3aPickerOpen(m.ID))
+	toolbarFade(row, hovered || a.msgMenu == m.ID || a.mxMemOpen(m) || a.n3aPickerOpen(m.ID) || a.ltMenuOpen(m.ID))
 	row.Children(func() {
 		a.msgMemoryButton(c, p, m, btn) // messages_chrome_ext.go; first, as in Electron
 		// n3a_reactions.go
@@ -586,7 +589,7 @@ func (a *App) msgHoverActions(c *ui.Context, p *theme.Palette, ts *threadState, 
 		a.cronPostBackButton(c, p, ts, m, btn) // cron_postback.go
 		a.w4CopyButton(c, p, btn, m)        // w4_text.go: completion text; hidden when empty
 		a.msgReadAloud(c, p, btn, m)
-		a.ltButton(c, p, btn) // lt_live.go: Original → Bilingual → Translation
+		a.ltButton(c, p, btn, m.ID) // lt_menu.go
 		rb := btn
 		rb.disabled = a.pickModel() == ""
 		if rb.build(c, p, luRotateCcw, a1RegenLabel(rb.disabled)).Clicked() && !rb.disabled {

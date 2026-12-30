@@ -255,6 +255,9 @@ func (a *App) sbNewButton(c *ui.Context, p *theme.Palette) {
 		label = i18n.T("herdr.newWorkspace.menu", "New workspace…")
 	} else if hasDef {
 		label = i18n.T("herdr.newTab.defaultTip", "New {{agent}} chat (right-click for menu)", "agent", hdsDefaultAgentTitle(defKind))
+		if ws := r.hdsNewTabWs(sel); ws != nil {
+			label = i18n.T("herdr.newTab.defaultTipIn", "New {{agent}} chat in {{name}} (right-click for menu)", "agent", hdsDefaultAgentTitle(defKind), "name", hdsWsTitle(sel.State.Snapshot, sel.Host, ws))
+		}
 	}
 	b := a.sbPenButton(c, p, label, s.newTabMenu, online && !s.starting)
 	if !screen && b.RightClicked() && online && !s.starting {
@@ -266,7 +269,7 @@ func (a *App) sbNewButton(c *ui.Context, p *theme.Palette) {
 		case screen:
 			r.hdsOpenNewWorkspace(sel)
 		case hasDef:
-			ws := hdsNewTabWs(sel.State.Snapshot, r.hdsProjectOf(sel), hdsActivePane(sel, r.cvRoute()))
+			ws := r.hdsNewTabWs(sel)
 			if ws != nil && hdsAgentUsable(sel.State.Installed, defKind) {
 				s.newTabMenu = false
 				r.hdsNewTab(sel, *ws, defKind)
@@ -280,7 +283,7 @@ func (a *App) sbNewButton(c *ui.Context, p *theme.Palette) {
 		}
 	}
 	if !screen {
-		r.hdsNewTabMenu(c, p, b, sel, r.hdsProjectOf(sel), false)
+		r.hdsNewTabMenu(c, p, b, sel, false)
 	}
 }
 

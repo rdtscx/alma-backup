@@ -1077,6 +1077,9 @@ func New(cfg Config) *Server {
 			ths.CompactManual = s.compactManualGo // G454
 		}
 		ths.BusyIDs = s.Threads.BusyIDs       // B29: batch delete
+		ths.StopNodeLess = func(id string) bool {
+			return s.Threads.HasNodeLessTurn(id) && s.Threads.Stop(id)
+		}
 		ths.BeginWrite = s.Threads.BeginWrite // B30: the notice row
 		ths.NodeIdle = func() bool { return s.Bridge.Idle != nil && s.Bridge.Idle() }
 		// B26: GET while a Go turn generates. G27: also while the idle

@@ -56,7 +56,6 @@ func (a *App) sbSimpleCard(c *ui.Context, p *theme.Palette, op float32) {
 		// The h-12 drag strip; the button cluster floats over it (sbChrome).
 		ui.Box(c).Height(39).Shrink(0).DragWindow()
 		if !collapsed {
-			a.rcHostBar(c, p, 0) // whose chat: this computer or another (rc_host.go)
 			a.hdsToggle(c, p, 0) // Alma/Herdr (hds_toggle.go)
 		}
 		a.threadListView(c, p, collapsed)
@@ -83,23 +82,37 @@ func (a *App) sbFooterPad(c *ui.Context, p *theme.Palette, border ui.Color, pad 
 	row.Children(func() {
 		more := a.palMoreButton(c, p) // menus_more.go
 		a.palMoreMenu(c, p, more)
-		a.sxSettingsChip(c, p) // SettingsWindowChip ml-1 (sx_sidebar.go)
-		a.ux28Pill(c, p)       // ux28_snooze.go: Snoozed N
-		a.bgRunPill(c, p)      // ux_bg_runs.go: Background N
-		a.ux38Pill(c, p)       // ux38_archive.go: Archived N
-		a.ux49Dialog(c, p)     // ux49_custom_snooze.go: Snooze until
-		a.ux54Dialog(c, p)     // ux54_pr_checkout.go: Check out pull request
-		a.ux42Filter(c, p)     // ux42_scope_picker.go: filter by project
-		if a.sidebarMode == "project" {
-			a.sbmoProjUpdateBadge(c, p) // ProjectSidebar's rounded-full Update Badge
-		} else if sbUpdateBadgeButton != nil {
-			sbUpdateBadgeButton(a, c, p) // the Update Badge, right after More
+		a.sxSettingsChip(c, p)           // SettingsWindowChip ml-1 (sx_sidebar.go)
+		a.ux28Pill(c, p)                 // ux28_snooze.go: Snoozed N
+		a.bgRunPill(c, p)                // ux_bg_runs.go: Background N
+		a.ux38Pill(c, p)                 // ux38_archive.go: Archived N
+		a.ux49Dialog(c, p)               // ux49_custom_snooze.go: Snooze until
+		a.ux54Dialog(c, p)               // ux54_pr_checkout.go: Check out pull request
+		a.ux42Filter(c, p)               // ux42_scope_picker.go: filter by project
+		if a.cvUpdateBadgeButton(c, p) { // the update, an icon after More
+			f.need += 4.875 + iconBtn
+			f.icons += 4.875 + iconBtn
+		}
+		host, hosts := a.rcFootHost() // sb_foot_computer.go
+		q, w := a.quotaHere(), row.LayoutBounds().W
+		taken := f.taken() - 6.5 // the figures bring their own air (quotaMarkPad)
+		if hosts {
+			taken -= 3.25           // its button has air of its own too
+			f.need += host.width(c) // by its whole name, or the labels come and go with it
+			a.footHostYield(c, &host, q, w-taken)
+			f.icons += host.width(c)
+			taken += host.width(c)
 		}
 		ui.Spacer(c)
-		a.quotaMarks(c, p, a.quotaHere(), row.LayoutBounds().W, f.taken()) // quota_glance.go
-		a.pjCrystalDock(c, p)                                              // CrystalDock ml-auto mr-1, then PluginUpdatesBadge
-		ui.Box(c).Width(3.25).Shrink(0)
+		a.quotaMarks(c, p, q, w, taken) // quota_glance.go
+		a.pjCrystalDock(c, p)           // CrystalDock ml-auto mr-1, then PluginUpdatesBadge
+		if !hosts {
+			ui.Box(c).Width(3.25).Shrink(0)
+		}
 		a.sbmoPluginBadge(c, p)
+		if hosts {
+			a.rcFootComputer(c, p, host) // whose chat: this computer or another
+		}
 	})
 	f.end(a, c)
 }
