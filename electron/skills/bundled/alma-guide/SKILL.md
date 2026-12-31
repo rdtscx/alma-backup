@@ -31,12 +31,21 @@ don't go on to read Alma's own program files or change other settings.
 
 ### Window layout
 
-- **Sidebar** (left, Cmd/Ctrl+B hides it). At the top, a switch between
-  **Alma** (your chats) and **Herdr** (coding agents running in terminals —
-  Claude Code, Codex and others), Cmd/Ctrl+Shift+A flips it. At the foot,
+- **Sidebar** (left, Cmd/Ctrl+B hides it). At the top, a switch between the
+  **Inbox** (what waits for you), **Alma** (your chats) and **Herdr** (coding
+  agents running in terminals — Claude Code, Codex and others);
+  Cmd/Ctrl+Shift+A flips between Alma and Herdr. At the foot,
   Settings and, on the Herdr side, **Boards** and **Legion** as icons, and at
   the right the computer the sidebar shows: click it to switch to another or
   add one.
+  - Inbox: everything that waits for the user, from Alma chats, bots and
+    Herdr agents, one row for each conversation. **Needs you** has questions,
+    tools waiting to be allowed and agents stopped at a choice; a row leaves
+    when it is answered. **To read** has replies that finished while nobody
+    looked; a row leaves when it is read. The number on the tab counts Needs
+    you only. The chat is read and answered on the right without leaving
+    the inbox; **Open chat** goes to it. Keys: ↑ ↓ move, 1–9 pick an answer,
+    Enter sends it, E done, H later, U keep unread, Cmd/Ctrl+Z undo.
   - Alma side: **Pinned** (up to three threads, pin one from its menu with
     "Pin to sidebar"), **Favorites**, then chats grouped by project. A
     project shows its recent chats; "Show all · N more" expands it.
@@ -266,6 +275,11 @@ and agents all live on the computer.
   code with the phone. It connects over the local Wi-Fi when it can,
   otherwise through the end-to-end encrypted relay. One computer is shown at
   a time; with several paired, switch from the title of the chat list.
+- **Inbox** (the first tab): what waits for the user, from every paired
+  computer. A row opens as a card: read it, answer it, and the next one comes
+  up. In the list, swipe left for Later, right for Done. The number on the
+  tab and on the app's icon counts Needs you only; a dot on the tab means
+  there is only something to read.
 - **Chat list**: chats grouped by project, like the desktop sidebar. A
   project shows its recent chats; expanding it shows them all, and it stays
   expanded when you come back from a chat within a minute. Long-press (iOS)

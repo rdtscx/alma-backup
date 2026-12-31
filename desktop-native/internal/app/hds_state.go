@@ -23,15 +23,16 @@ func (hdsPrefs) Set(key string, v any)        { artPrefSet(key, v) }
 
 // hdsPending is the rename or close the sidebar asks about.
 type hdsPending struct {
-	kind     string // renameTab, renameWorkspace, closeTab, closeWorkspace, closeWorktree, mergePR, deleteChat, newGroup, renameGroup, renameSmartCat, moveAllCore, moveAllTui
-	tab      herdr.Tab
-	ws       herdr.Workspace
-	pr       hdsPR // mergePR: the PR, and the pane whose folder is on it
-	pane     herdr.Pane
-	group    herdr.ThreadGroup
+	kind         string // renameTab, renameWorkspace, closeTab, closeWorkspace, closeWorktree, mergePR, deleteChat, newGroup, renameGroup, renameSmartCat, moveAllCore, moveAllTui
+	tab          herdr.Tab
+	ws           herdr.Workspace
+	pr           hdsPR // mergePR: the PR, and the pane whose folder is on it
+	pane         herdr.Pane
+	group        herdr.ThreadGroup
 	smartCat     herdr.SmartCategory
-	archivePanes []string // archiveAllDone: pane IDs to archive at once
-	host         string   // the computer it is on; empty: the selected one
+	archivePanes []string    // archiveAllDone: pane IDs to archive at once
+	picked       []hdsPicked // deletePicked: the chats ticked in Select Mode (hds_select.go)
+	host         string      // the computer it is on; empty: the selected one
 }
 
 // hdsCtxMenu is a row's or a chip's context menu.
@@ -84,6 +85,8 @@ type hdsCtxMenu struct {
 	moveTui string
 	// parentFold toggles manual collapse of a parent row's nested sub-sessions.
 	parentFold *hdsRowFold
+	// pick is the row's chat for Select Mode (hds_select.go).
+	pick hdsPickKey
 }
 
 // hdsDrag is a row dragged within its space (SpaceRows).
@@ -116,9 +119,11 @@ type hdsState struct {
 	inMerge, mergeStay bool
 	mergeFor           *App
 	sideHold           int
-	ob             hdsOnboardState
-	archiveAllPres presence
-	versions       hdsAgentVersions
+	ob                 hdsOnboardState
+	archiveAllPres     presence
+	pick               hdsPickState // Select Mode (hds_select.go)
+	pickPres           presence
+	versions           hdsAgentVersions
 	accounts           hdsAccounts
 	// migrateClosed: the hosts whose note about moving into Herdr Core
 	// the user closed (hds_migrate.go), read once from the prefs.
@@ -439,6 +444,9 @@ func (a *App) hdsAlert(al herdr.Alert) {
 				a.showToast(i18n.T("chat.herdrChat.closed", "herdr chat, closed"))
 				return
 			}
+			if al.HostID == herdr.LocalHostID && a.ibxOpenUnread("herdr:"+al.PaneID) { // ibx_open.go
+				return
+			}
 			a.navigate(path)
 			a.ntFollowAgent(path) // nt_follow.go
 		})
@@ -588,6 +596,9 @@ func (a *App) hdsMarkSeen(hostID, paneID string) {
 		return
 	}
 	a.hds.reg.Activity(hostID).MarkSeen(paneID)
+	if hostID == herdr.LocalHostID {
+		a.rcRoot().ibxSeen("herdr:" + paneID)
+	}
 }
 
 // hdsFreshFor is how long a new tab shows without the snapshot listing it
@@ -684,7 +695,7 @@ func (a *App) hdsShortcuts(c *ui.Context) {
 		a.hds.lastScreen = route
 	} else if agents {
 		a.hds.lastAgents = route
-	} else if a.routeAlive(route) {
+	} else if route != ibxRoute && a.routeAlive(route) {
 		a.hds.lastAlma = route
 	}
 	if a.hds.mergeStay && !a.hdsMergeHeld() {
@@ -719,7 +730,7 @@ func (a *App) hdsShortcuts(c *ui.Context) {
 			// return to it (routeAlive skips Alma's while it is off).
 			r.hdsReplace(r.hdsSidePath(true))
 		case !cmdShiftA:
-		case hdsOnScreen(route):
+		case hdsOnScreen(route), route == ibxRoute:
 			r.navigate(r.hdsSidePath(true))
 		case r.hdsHasOtherComputer():
 			r.navigate(r.hdsScreenPath())

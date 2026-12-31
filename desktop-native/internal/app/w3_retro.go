@@ -314,18 +314,6 @@ func w3Card(card ui.Element) {
 	card.Left(0).Top(-9+z6rStripDrop()).Bottom(0).Background(ui.Transparent).Border(0, ui.Transparent).NoShadow()
 }
 
-// w3ProjCard is w3Card for the project sidebar, whose switcher sits 9.3
-// lower under the retro themes (40.3 against simple mode's 31).
-func w3ProjCard(card ui.Element) {
-	if qq2006On() {
-		w3Card(card)
-		return
-	}
-	if w3Card(card); w3On() {
-		card.Top(0.3 + z6rStripDrop())
-	}
-}
-
 // w3Field is a text field's well: win98's sunken white field, a 1px
 // hairline on a white (or graphite) ground elsewhere.
 func w3Field(e ui.Element) {
