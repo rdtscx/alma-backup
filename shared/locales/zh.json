@@ -978,6 +978,14 @@
         "voice": {
             "pause": "暂停",
             "play": "播放"
+        },
+        "skillsCommandsAndPrompts": "技能、命令与提示词",
+        "skillsAndCommands": "技能与命令",
+        "skillsAndPrompts": "技能与提示词",
+        "slash": {
+            "allSkills": "全部技能",
+            "allCommands": "全部命令",
+            "allPrompts": "全部提示词"
         }
     },
     "reasoning": {
@@ -1272,7 +1280,10 @@
             "joinDiscord": "加入 Discord",
             "help": "帮助",
             "checkNow": "立即检查",
-            "feedbackTitle": "反馈"
+            "feedbackTitle": "反馈",
+            "mobileApp": "手机 App",
+            "openTestFlight": "打开 TestFlight",
+            "downloadAPK": "下载 APK"
         },
         "memory": {
             "title": "记忆",
@@ -1967,7 +1978,9 @@
             "deleteLabelTitle": "删除标签",
             "deleteLabelDesc": "确定要删除此标签吗？使用此标签的对话将不再被标记。",
             "sidebarSmart": "智能分类",
-            "sidebarSmartDesc": "使用工具模型按任务主题智能分组"
+            "sidebarSmartDesc": "使用工具模型按任务主题智能分组",
+            "translucentGlass": "毛玻璃质感",
+            "translucentGlassDesc": "让桌面背景柔和地透出侧边栏与深色面板"
         },
         "network": {
             "title": "网络",
@@ -2618,7 +2631,9 @@
             "createTheme": "创建主题",
             "createWithAI": "AI 创建主题",
             "createWithAIPrompt": "请使用 theme-creator 技能，一步步引导我创建一个自定义 Alma 主题。",
-            "win98Trail": "窗口拖影彩蛋"
+            "win98Trail": "窗口拖影彩蛋",
+            "qq2006Sounds": "QQ 2006 经典音效",
+            "qq2006Audition": "试听音效"
         },
         "themeEditor": {
             "createTitle": "创建主题",
@@ -4062,10 +4077,16 @@
             "unpin": "不在侧边栏显示",
             "off": "关闭",
             "offDone": "剩余额度已关闭",
-            "offHint": "不再读取。可在「设置 → 通用 → 显示哪些功能」重新打开。"
+            "offHint": "不再读取。可在「设置 → 通用 → 显示哪些功能」重新打开。",
+            "windowLeft": "周期剩余 {{pct}}",
+            "machine": "本机状态",
+            "cpu": "CPU",
+            "memory": "内存",
+            "disk": "磁盘"
         },
         "background": {
             "shelf": "后台任务",
+            "running": "{{count}} 个运行中",
             "title": "后台任务",
             "hint": "收藏后可保留在主列表",
             "banner": "后台任务",
@@ -4260,6 +4281,18 @@
             "deleteCategory": "删除分类",
             "moveToCategory": "智能分类",
             "moveToUncategorized": "移至未分类"
+        },
+        "undo": {
+            "inline": "{{label}}，按 {{key}} 撤销",
+            "done": "已完成",
+            "archived": "已归档",
+            "archivedCount": "已归档 {{count}} 项"
+        },
+        "done": {
+            "archiveAll": "全部归档",
+            "archiveAllTitle": "归档这 {{count}} 个已完成的对话？",
+            "archiveAllTitleOne": "归档这个已完成的对话？",
+            "archiveAllDesc": "它们仍可在“已归档”中随时查看。"
         }
     },
     "windowControls": {
@@ -7252,7 +7285,8 @@
             "section": "已完成",
             "back": "已移回列表",
             "busy": "这个对话还没结束",
-            "changeFailed": "无法更新完成状态：{{error}}"
+            "changeFailed": "无法更新完成状态：{{error}}",
+            "archiveAllDesc": "它们仍可在“历史对话”中随时查看。"
         },
         "widget": {
             "thisComputer": "这台电脑",
@@ -8179,5 +8213,55 @@
         "errorAuth": "请先登录或在「设置 → 数据」中配置分享服务器令牌后再发布网页。",
         "errorUnreachable": "无法连接到分享服务器，请检查网络或在「设置 → 数据」中核对服务器地址。",
         "openShareSettings": "分享设置"
+    },
+    "qq2006": {
+        "tagline": "今天你写代码了吗?",
+        "groupPrefix": "群: {{name}}",
+        "online": "在线",
+        "onlineTip": "切换为忙碌，静音 QQ 2006 提示音",
+        "busy": "忙碌",
+        "busyTip": "切换为在线，开启 QQ 2006 提示音",
+        "svcZone": "QQ 空间",
+        "svcZoneMsg": "你的空间今日人气 +1，欢迎回到 Alma~",
+        "svcMail": "QQ 邮箱",
+        "svcMailEmpty": "收件箱空空如也，暂无未读消息",
+        "svcPet": "Q 宠宝贝",
+        "svcPetMsg": "主人好！今天也在帮你盯着所有任务干活啦~",
+        "svcMusic": "试听滴滴滴滴",
+        "svcGame": "扫雷",
+        "menu": "菜单",
+        "find": "查找",
+        "findTip": "查找会话和命令",
+        "safetyPrefix": "QQ 安全提示: {{tip}}",
+        "chattingWith": "与 Alma 聊天中",
+        "toolSound": "试听经典滴滴声",
+        "toolNudge": "发送窗口抖动",
+        "toolSkin": "快速换肤",
+        "typing": "对方正在输入…",
+        "folderPrefix": "目录: {{path}}",
+        "statusOnline": "在线 · 暂无未读消息",
+        "statusUnread": "{{count}} 条未读消息!",
+        "statusTyping": "{{count}} 位好友正在输入…",
+        "statusWelcome": "欢迎使用 QQ 2006 for Alma",
+        "muteTip": "静音 QQ 2006 音效",
+        "unmuteTip": "开启 QQ 2006 音效",
+        "systemNotice": "QQ 系统消息",
+        "windowTitle": "QQ 2006",
+        "chatTitle": "与 {{name}} 聊天中",
+        "dockTitle": "QQ 工具箱",
+        "dockMin": "收起窗口",
+        "winMin": "最小化聊天窗口",
+        "winMax": "最大化/还原聊天窗口",
+        "winClose": "关闭聊天窗口",
+        "badgeTyping": "对方正在输入…",
+        "badgeWaiting": "等待你回复!",
+        "switchSkin": "换肤",
+        "sfxMsg": "滴滴滴滴",
+        "sfxKnock": "咚咚咚",
+        "sfxCough": "咳咳"
+    },
+    "lightbox": {
+        "hintSingle": "滚轮缩放 · Esc 关闭",
+        "hintMulti": "← → 切换 · 滚轮缩放 · Esc 关闭"
     }
 }

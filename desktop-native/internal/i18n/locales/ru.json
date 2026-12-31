@@ -1280,7 +1280,10 @@
             "joinDiscord": "Войти в Discord",
             "help": "Помощь",
             "checkNow": "Проверить",
-            "feedbackTitle": "Отзывы"
+            "feedbackTitle": "Отзывы",
+            "mobileApp": "Мобильное приложение",
+            "openTestFlight": "Открыть TestFlight",
+            "downloadAPK": "Скачать APK"
         },
         "memory": {
             "title": "Память",
@@ -4087,6 +4090,7 @@
         },
         "background": {
             "shelf": "Фоновые",
+            "running": "выполняется: {{count}}",
             "title": "Фоновые сессии",
             "hint": "Добавьте в избранное, чтобы оставить в основном списке",
             "banner": "Фоновая сессия",

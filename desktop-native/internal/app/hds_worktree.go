@@ -748,7 +748,7 @@ func (a *App) hdsLazyPage(c *ui.Context, p *theme.Palette, sel hdsSel, cr *hdsCr
 				a.cmpNoteFree(wrap)
 				wrap.Children(func() {
 					ui.Scroll(c.Key("hdc-scroll")).TrackScroll(sc).Absolute().Left(0).Top(0).Right(0).Bottom(0).Children(func() {
-						ui.Column(c.Key("hdc-rows")).FillWidth().Gap(18).Padding(19.5, rowsR, 19.5, rowsL).LineHeight(1.4).Children(func() {
+						ui.Column(c.Key("hdc-rows")).FillWidth().Gap(chatBlock).Padding(19.5, rowsR, 19.5, rowsL).LineHeight(1.4).Children(func() {
 							hdcRise(c, "pending-msg", 10, 320*time.Millisecond, true, func() {
 								a.hdcUserBubble(c, p, ps, &cr.pendingItem)
 							})

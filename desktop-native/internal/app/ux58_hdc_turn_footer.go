@@ -4,9 +4,10 @@ package app
 //
 // Aligns herdr chat's user and assistant message cards with Alma's own
 // ChatMessageCard:
-//   - Finished turn footer: "+N −M" changes (persistent), hover actions
-//     (Reply, Copy, Read Aloud, Live Translate, Retry, More menu, Time),
-//     and the centred "Worked for" divider below.
+//   - Finished turn footer: the centred "Worked for" divider right under
+//     the reply it belongs to, then "+N −M" changes (persistent) and the
+//     hover actions (Reply, Copy, Read Aloud, Live Translate, Retry, More
+//     menu, Time).
 //   - A turn is one message, however many replies its tool calls split it
 //     into: the actions show once, under its last reply, whichever part of
 //     the turn the pointer is over (ux58TurnHover), and Copy takes all of it.
@@ -188,15 +189,25 @@ func (a *App) ux58ReplyActions(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, i
 	})
 }
 
-// ux58Footer is what closes a finished turn, under its last reply: the
-// reply's actions on hover, with the turn's "+N −M" (hdc_changed.go) when
-// it changed files, then Worked for as a centred divider, hairlines either
-// side, that sets the turn apart from the next one.
+// ux58Footer is what closes a finished turn, under its last reply: Worked
+// for as a centred divider, hairlines either side, as far from the reply as
+// any block of it (chat_rhythm.go), then the reply's actions on hover, with
+// the turn's "+N −M" (hdc_changed.go) when it changed files. The actions'
+// row, empty unless the pointer is here, is the space before the next turn:
+// with the divider under it, the divider stood nearer to the next turn than
+// to its own.
 func (a *App) ux58Footer(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, id string, e ux58End, hovered bool, reply, changes func()) {
 	worked := e.worked >= 10*time.Second
-	ui.Column(c.Key("ux58-end")).FillWidth().Children(func() {
+	end := ui.Column(c.Key("ux58-end")).FillWidth().Gap(chatTight)
+	if !worked {
+		end.Margin(chatTight-chatBlock, 0, 0, 0) // the toolbar goes with the reply right above it
+	}
+	end.Children(func() {
+		if worked {
+			ux58WorkedDivider(c, p, e.worked)
+		}
 		// The changes stat lasts; actions fade in after it on hover, so nothing moves.
-		ui.Row(c.Key("ux58-foot")).Height(iconBtn).Gap(3.25).AlignItems(ui.Center).Margin(-6.5, 0, 0, 0).Children(func() {
+		ui.Row(c.Key("ux58-foot")).Height(chatToolbar).Gap(3.25).AlignItems(ui.Center).Children(func() {
 			if changes != nil {
 				changes()
 			}
@@ -208,14 +219,11 @@ func (a *App) ux58Footer(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, id stri
 				a.ux58ReplyActions(c, p, ps, id, e.text, e.at, e.user, hovered, reply)
 			})
 		})
-		if worked {
-			ux58WorkedDivider(c, p, e.worked)
-		}
 	})
 }
 
 // ux58GroupGap is the gap between a chat's groups (hdc-rows, hdc-arch-rows).
-const ux58GroupGap = 18
+const ux58GroupGap = chatBlock
 
 // ux58HoverZone holds a group of a turn's replies and steps, its hover
 // reaching down over the gap to the next group so the turn's actions don't
@@ -242,9 +250,9 @@ func ux58TurnHover(g []herdr.ChatItem, hovered bool, turnHov *bool) bool {
 // hairline either side.
 func ux58WorkedDivider(c *ui.Context, p *theme.Palette, d time.Duration) {
 	line := func(k string) {
-		ui.Box(c.Key(k)).Grow(1).MinWidth(0).Height(.5).Background(p.Border)
+		ui.Box(c.Key(k)).Grow(1).MinWidth(0).Height(1).Background(p.Border.Alpha(.6))
 	}
-	ui.Row(c.Key("ux58-worked")).FillWidth().AlignItems(ui.Center).Gap(9.75).Margin(6.5, 0, 0, 0).Unselectable().Children(func() {
+	ui.Row(c.Key("ux58-worked")).FillWidth().AlignItems(ui.Center).Gap(9.75).Unselectable().Children(func() {
 		line("l")
 		ui.Text(c, i18n.T("chat.workedFor", "Worked for {{duration}}", "duration", fmtElapsed(int64(d.Round(time.Second)/time.Second)))).
 			FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).NoWrap().Shrink(0)
@@ -257,7 +265,7 @@ func ux58WorkedDivider(c *ui.Context, p *theme.Palette, d time.Duration) {
 func (a *App) ux58UserActs(c *ui.Context, p *theme.Palette, ps *hdcPaneSt, it *herdr.ChatItem, hovered bool) {
 	key := "ux58u:" + it.ID
 	mm := &a.hdcSt().msgMenu
-	row := ui.Row(c.Key("ux58-user")).Height(iconBtn).Gap(3.25).AlignItems(ui.Center).Margin(-1.625, -3.25, 0, 0)
+	row := ui.Row(c.Key("ux58-user")).Height(chatToolbar).Gap(3.25).AlignItems(ui.Center).Margin(0, -3.25, 0, 0)
 	if ps != nil && ps.readOnly {
 		toolbarFade(row, hovered || a.ux21Copied(c, key))
 		row.Children(func() {

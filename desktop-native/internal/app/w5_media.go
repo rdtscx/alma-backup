@@ -73,6 +73,10 @@ func w5ImgError(c *ui.Context, p *theme.Palette, msg string) {
 // w5MdImage is one image of a paragraph of images alone (msgImageBlock):
 // local files at most maxH tall, remote ones as large as they are.
 func (a *App) w5MdImage(c *ui.Context, p *theme.Palette, ts *threadState, u string, maxH float32) {
+	a.w5MdImageSet(c, p, ts, u, maxH, msgImgSet{})
+}
+
+func (a *App) w5MdImageSet(c *ui.Context, p *theme.Palette, ts *threadState, u string, maxH float32, set msgImgSet) {
 	_, a.w5().winH = c.Size()
 	if cvIsVideo("", u) { // ![](clip.mp4) plays in place (cv_video.go)
 		_, wh := c.Size()
@@ -122,7 +126,7 @@ func (a *App) w5MdImage(c *ui.Context, p *theme.Palette, ts *threadState, u stri
 			}
 			img.Opacity(img.AnimateWith("op", op, 150*time.Millisecond, ui.CubicBezier(.4, 0, .2, 1)))
 			if img.Clicked() {
-				a.msgLightbox(c, u, name, threadID, false)
+				a.msgLightboxSet(c, set, u, name, threadID, false)
 			}
 		}
 		a.w5ImageMenu(c, img, pic, u, name, threadID)

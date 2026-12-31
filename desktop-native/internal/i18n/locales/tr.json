@@ -1272,7 +1272,10 @@
       "joinDiscord": "Discord'a katıl",
       "help": "Yardım",
       "checkNow": "Şimdi denetle",
-      "feedbackTitle": "Geri bildirim"
+      "feedbackTitle": "Geri bildirim",
+      "mobileApp": "Mobil uygulama",
+      "openTestFlight": "TestFlight'ı aç",
+      "downloadAPK": "APK'yı indir"
     },
     "memory": {
       "title": "Bellek",
@@ -4055,6 +4058,7 @@
     },
     "background": {
       "shelf": "Arka Plan",
+      "running": "{{count}} çalışıyor",
       "title": "Arka plan oturumları",
       "hint": "Ana listede tutmak için favorilere ekleyin",
       "banner": "Arka plan oturumu",

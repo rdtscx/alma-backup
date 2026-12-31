@@ -468,7 +468,7 @@ func (a *App) hdsArchivePreviewBody(c *ui.Context, p *theme.Palette, sel hdsSel,
 		wrap := ui.Box(c.Key("hdc-arch-wrap")).Grow(1).MinHeight(0).FillWidth()
 		wrap.Children(func() {
 			ui.Scroll(c.Key("hdc-arch-scroll")).TrackScroll(sc).Absolute().Left(0).Top(0).Right(0).Bottom(0).Children(func() {
-				rows := ui.Column(c.Key("hdc-arch-rows")).FillWidth().Gap(18).
+				rows := ui.Column(c.Key("hdc-arch-rows")).FillWidth().Gap(chatBlock).
 					Padding(19.5+a.hdcFindRoom(ps), rowsR, 32, rowsL).LineHeight(1.4)
 				ps.turnIDs = ps.turnIDs[:0]
 				if ps.turnY == nil {

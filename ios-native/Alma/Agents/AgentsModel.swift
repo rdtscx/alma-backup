@@ -1700,19 +1700,55 @@ final class AgentsModel {
     /// decodes nothing.
     @ObservationIgnored private var iconURLs: [String: String] = [:]
 
-    /// Every five minutes while connected (a logo rarely changes), and at
-    /// once when a workspace or pane opens in a folder not asked about yet.
+    /// What asking for the logos came to.
+    enum IconAsk: Equatable {
+        case answered([String: String])
+        /// No answer this time: the computer's Alma restarting, the tunnel
+        /// changing route, a body cut off on the way.
+        case failed
+        /// The computer's Alma doesn't know the route: a 404, or its web app's page.
+        case noRoute
+    }
+
+    static func iconAsk(_ r: HTTPResponse?) -> IconAsk {
+        guard let r else { return .failed }
+        if r.status == 404 { return .noRoute }
+        guard r.isOK else { return .failed }
+        if let map = r.json?["icons"]?.object { return .answered(map.compactMapValues(\.string)) }
+        let first = r.body.first { !($0 == 0x20 || (0x09...0x0D).contains($0)) }
+        return first == UInt8(ascii: "<") ? .noRoute : .failed
+    }
+
+    /// How long until the logos are asked for again, in two-second steps:
+    /// five minutes after an answer; after a failure two seconds, then twice
+    /// as long each time, up to a minute.
+    static func iconSteps(fails: Int) -> Int {
+        fails == 0 ? 150 : min(1 << min(fails - 1, 5), 30)
+    }
+
+    /// Every five minutes while connected (a logo rarely changes), at once
+    /// when a workspace or pane opens in a folder not asked about yet, and
+    /// soon again after a failure.
     private func pollIcons() async {
         var folders: Set<String> = []
+        var fails = 0
         let iconFolders: () -> Set<String> = {
             Set(self.snapshot.workspaces.compactMap(\.folder) + self.snapshot.panes.compactMap(\.cwd))
         }
         while !Task.isCancelled {
             if available == true, connected, herdrOnline {
                 folders = iconFolders()
-                if await !loadIcons() { return }
+                // No list yet (herdr just back): the answer would name no
+                // logo and take the ones shown away.
+                if !folders.isEmpty {
+                    switch await loadIcons() {
+                    case .answered: fails = 0
+                    case .failed: fails += 1
+                    case .noRoute: return
+                    }
+                }
             }
-            for _ in 0..<150 {
+            for _ in 0..<Self.iconSteps(fails: fails) {
                 try? await Task.sleep(for: .seconds(2))
                 if Task.isCancelled { return }
                 if connected, !iconFolders().isSubset(of: folders) { break }
@@ -1720,14 +1756,9 @@ final class AgentsModel {
         }
     }
 
-    /// False when the computer's Alma doesn't know the route.
-    private func loadIcons() async -> Bool {
-        guard let r = try? await backend.get("/api/herdr/workspace-icons") else { return true }
-        guard r.isOK, let map = r.json?["icons"]?.object else {
-            return !(r.status == 404 || (r.isOK && r.json?["icons"] == nil))
-        }
-        let urls = map.compactMapValues(\.string)
-        guard urls != iconURLs else { return true }
+    private func loadIcons() async -> IconAsk {
+        let ask = Self.iconAsk(try? await backend.get("/api/herdr/workspace-icons"))
+        guard case .answered(let urls) = ask, urls != iconURLs else { return ask }
         var next: [String: UIImage] = [:]
         for (ws, url) in urls {
             if url == iconURLs[ws], let old = workspaceIcons[ws] { next[ws] = old; continue }
@@ -1735,7 +1766,7 @@ final class AgentsModel {
         }
         iconURLs = urls
         workspaceIcons = next
-        return true
+        return ask
     }
 
     /// A data: URL's picture, at the screen's scale for a 24pt tile.

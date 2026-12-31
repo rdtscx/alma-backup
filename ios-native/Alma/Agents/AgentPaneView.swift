@@ -336,7 +336,7 @@ struct AgentPaneView: View {
                 }
             }
             #endif
-            .sheet(item: $dock) { dock in
+            .pageSheet(item: $dock) { dock in
                 AgentDockSheet(model: dock, title: pane.cwd.map { ($0 as NSString).lastPathComponent } ?? String(localized: "Files"), tab: dockTab)
                     .environment(\.herdrComputer, computer)
                     // Only a pane with a chat has a composer to take it.

@@ -940,7 +940,7 @@ enum DevHerdrFixture {
                 ["id": "f3", "kind": "assistant", "time": iso(1170), "text": "Sent it to your phone."],
                 ["id": "f4", "kind": "user", "time": iso(300), "text": "Export the release notes as a PDF and send it to me, with the downloads chart."],
                 ["id": "f5", "kind": "tool", "time": iso(280), "tool": ["id": "m2", "name": "Bash", "done": true, "input": ["command": "pandoc NOTES.md -o \"/Users/me/alma/out/Release notes 0.4.670.pdf\"", "description": "Export the notes"], "result": ""]],
-                ["id": "f6", "kind": "tool", "time": iso(260), "tool": ["id": "m3", "name": "Bash", "done": true, "input": ["command": "A=$(command -v alma || echo ~/.local/bin/alma); \"$A\" send file \"/Users/me/alma/out/Release notes 0.4.670.pdf\"; \"$A\" send photo ~/alma/out/downloads.png; echo \"exit $?\"", "description": "Send the notes and the chart"], "result": "✅ Sent /Users/me/alma/out/Release notes 0.4.670.pdf to the user: it shows in their Alma chat as a file they can open.\n✅ Sent /Users/me/alma/out/downloads.png to the user: it shows in their Alma chat as a file they can open.\nexit 0"]],
+                ["id": "f6", "kind": "tool", "time": iso(260), "tool": ["id": "m3", "name": "Bash", "done": true, "input": ["command": "A=$(command -v alma || echo ~/.local/bin/alma); \"$A\" send file \"/Users/me/alma/out/Release notes 0.4.670.pdf\" \"$NOTES\"; \"$A\" send photo ~/alma/out/downloads.png \"$CHART\"; \"$A\" send video ~/alma/out/handoff.mp4 \"$CLIP\"; echo \"exit $?\"", "description": "Send the notes and the chart"], "result": "✅ Sent /Users/me/alma/out/Release notes 0.4.670.pdf to the user: it shows in their Alma chat as a file they can open.\nCaption: What changed in 0.4.670, for users: sent files, faster search, and the fixes\n✅ Sent /Users/me/alma/out/downloads.png to the user: it shows in their Alma chat as a file they can open.\nCaption: Downloads by platform in the last 30 days\n✅ Sent /Users/me/alma/out/handoff.mp4 to the user: it shows in their Alma chat as a file they can open.\nCaption: Handing a chat from the desktop to the phone, twelve seconds, no sound\nexit 0"]],
                 ["id": "f6w", "kind": "tool", "time": iso(250), "tool": ["id": "m4", "name": "Bash", "done": true, "input": ["command": "alma send widget /Users/me/alma/out/downloads.html \"Downloads by platform\"", "description": "Send a live chart"], "result": "Sent."]],
                 ["id": "f7", "kind": "assistant", "time": iso(240), "text": "Sent you the release notes as a PDF, and the downloads chart."],
             ],
@@ -1848,6 +1848,9 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
         } else if path.hasPrefix("/api/herdr/sent") {
             // Only what sentChat sent and is still there; the build is gone.
             let file = URLComponents(string: path)?.queryItems?.first { $0.name == "path" }?.value ?? ""
+            if file.hasSuffix(".mp4") {
+                return HTTPResponse(status: 200, headers: ["content-type": "video/mp4"], body: try await FakeChatFilesBackend.clip())
+            }
             guard let data = DevHerdrFixture.sentFile(file) else { return HTTPResponse(status: 404, headers: [:], body: Data()) }
             let type = file.hasSuffix(".pdf") ? "application/pdf" : file.hasSuffix(".html") ? "text/html" : "image/png"
             return HTTPResponse(status: 200, headers: ["content-type": type], body: data)
@@ -2085,8 +2088,16 @@ final class FakeHerdrBackend: Backend, @unchecked Sendable {
         return HTTPResponse(status: 200, headers: ["content-type": "application/json"], body: json.encoded())
     }
 
+    /// What a card or a player fetches a sent file with: the whole answer in
+    /// one piece.
     func stream(_ method: String, _ path: String, headers: [String: String], body: Data?) async throws -> (RelayResponseHead, AsyncThrowingStream<Data, Error>) {
-        throw URLError(.unsupportedURL)
+        guard path.hasPrefix("/api/herdr/sent") else { throw URLError(.unsupportedURL) }
+        let r = try await request(method, path, headers: headers, body: body)
+        let head = RelayResponseHead(status: r.status, headers: r.headers.merging(["content-length": "\(r.body.count)"]) { $1 })
+        return (head, AsyncThrowingStream { c in
+            c.yield(r.body)
+            c.finish()
+        })
     }
 
     func socket(path: String) async throws -> any BackendSocket {

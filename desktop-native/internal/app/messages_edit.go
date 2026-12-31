@@ -26,7 +26,9 @@ func (a *App) msgUser(c *ui.Context, p *theme.Palette, ts *threadState, msgs []a
 		a.n3aReactionChips(c, p, m, true) // n3a_reactions.go
 		// turnfold.go: the fold-all button after the toolbar, shown without
 		// hover; the toolbar holds its place while the turn below folds.
-		bar := a.w5ActRoot(c, turnFoldKey(m), ui.Row(c).Height(iconBtn).Margin(9.75, 0, 0, 0).Padding(0, 6.5).Gap(3.25).AlignItems(ui.Center))
+		// Its last button's own padding hangs over, so that what it shows
+		// ends where the bubble does.
+		bar := a.w5ActRoot(c, turnFoldKey(m), ui.Row(c).Height(chatToolbar).Margin(chatTight, -6.5, 0, 0).Gap(3.25).AlignItems(ui.Center))
 		bar.Children(func() {
 			row := ui.Row(c).Height(iconBtn).Gap(3.25).AlignItems(ui.Center)
 			toolbarFade(row, hovered || a.msgMenu == m.ID || a.mxMemOpen(m) || a.n3aPickerOpen(m.ID))

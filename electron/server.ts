@@ -39,6 +39,7 @@ import { isStreamTerminationError } from './stream-termination';
 import { ANNOUNCED_NUDGE, announcedNextStep, MAX_ANNOUNCED_CONTINUES } from './announced-next-step';
 import { CompletionRecovery } from './completionRecovery';
 import {
+    deliverEndResource,
     mergeEndResources,
     parseThreadFileDelivery,
     prepareThreadFileResource,
@@ -8279,7 +8280,7 @@ export class APIServer {
                         throw new ThreadFileDeliveryError(409, 'File delivery message is unavailable');
                     }
                     const updated = databaseService.updateMessageMetadata(messageId, {
-                        endResources: mergeEndResources(current.metadata?.endResources, [resource]),
+                        endResources: deliverEndResource(current.metadata?.endResources, resource),
                     });
                     if (!updated) throw new ThreadFileDeliveryError(409, 'File delivery message is unavailable');
                     this.broadcastThreadSync('message_updated', this.enrichMessageForBroadcast(updated));

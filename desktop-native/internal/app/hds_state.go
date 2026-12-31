@@ -29,8 +29,9 @@ type hdsPending struct {
 	pr       hdsPR // mergePR: the PR, and the pane whose folder is on it
 	pane     herdr.Pane
 	group    herdr.ThreadGroup
-	smartCat herdr.SmartCategory
-	host     string // the computer it is on; empty: the selected one
+	smartCat     herdr.SmartCategory
+	archivePanes []string // archiveAllDone: pane IDs to archive at once
+	host         string   // the computer it is on; empty: the selected one
 }
 
 // hdsCtxMenu is a row's or a chip's context menu.
@@ -115,8 +116,9 @@ type hdsState struct {
 	inMerge, mergeStay bool
 	mergeFor           *App
 	sideHold           int
-	ob                 hdsOnboardState
-	versions           hdsAgentVersions
+	ob             hdsOnboardState
+	archiveAllPres presence
+	versions       hdsAgentVersions
 	accounts           hdsAccounts
 	// migrateClosed: the hosts whose note about moving into Herdr Core
 	// the user closed (hds_migrate.go), read once from the prefs.

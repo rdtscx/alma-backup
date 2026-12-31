@@ -204,7 +204,9 @@ Sections, top to bottom, with what each holds:
   `alma usage --since 1d --by model` (or `--by day`) prints the same numbers;
   that one command answers "how much did this use", no need to open the
   database or the app's files.
-- **About** — version and updates (Check for updates).
+- **About** — version and updates (Check for updates), and Mobile app: the
+  QR codes and links to install Alma for iPhone (TestFlight) and Android
+  (APK, also at https://alma.now/android).
 
 The search field at the top of Settings filters sections by name.
 
