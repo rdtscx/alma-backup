@@ -253,6 +253,9 @@ func (a *App) hdsTabs(c *ui.Context, p *theme.Palette, r *App, side, waiting, al
 		tx, tW := hdsThumbSpan(rects, n, thumbAt)
 		thumb := ui.Box(c.Key("thumb")).Absolute().Left(2).Top(2).Bottom(2).Width(tW).Radius(8)
 		switch {
+		case qq2006On(): // a raised page tab
+			thumb.ForceRadius(3).LinearGradient(ui.LinearGradient{Angle: 180, From: w3Re(qqC.white), To: w3Re(ui.Hex("#e8f3ff"))}).
+				BorderWidth(1, 1, 1, 1).BorderColor(w3Re(qqC.drawerBorder))
 		case !track: // a soft fill, flat
 			thumb.Background(hdsThumbFill(p))
 		case p.Dark:

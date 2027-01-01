@@ -2130,6 +2130,9 @@ func (a *App) sbProjRow(c *ui.Context, p *theme.Palette, it *sbProjItem, t *api.
 		fg = p.Foreground
 	}
 	fg = w3SideRow(c, row, active, fg) // w3_retro.go
+	if active && w3On() {
+		p = w3SelPalette(p, fg)
+	}
 	fg = fadeColor(row, fgKey{}, fg, 200*time.Millisecond)
 	delClicked, starClicked, foldClicked := false, false, false
 	x := a.sbExtraOf(id)
@@ -2192,7 +2195,9 @@ func (a *App) sbProjRow(c *ui.Context, p *theme.Palette, it *sbProjItem, t *api.
 			})
 			if it.sub != "" && w3On() {
 				subFg := p.MutedForeground.Alpha(0.8)
-				if qq2006On() && (active || sideActive) {
+				if qq2006On() && !active && !sideActive {
+					subFg = w3Re(qqC.sub)
+				} else if qq2006On() {
 					subFg = ui.Hex("#dceeff")
 				}
 				ui.Text(c, it.sub).TextAlign(ui.Start).MaxLines(1).Ellipsis("…").
