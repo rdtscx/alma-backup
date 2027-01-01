@@ -127,6 +127,7 @@ func (s *Server) herdrGoRuntime(o herdr.RuntimeOptions) *herdr.Runtime {
 	svc := s.herdrSvc
 	svc.Runtime = rt
 	rt.Router.Opencode = svc.OpencodeModels()
+	rt.Router.Dim = svc.DimChats()
 	svc.RPC = rt.PhoneRPC()
 	svc.PaneCwd = rt.PaneCwd()
 	svc.Transcript = rt.TranscriptFor()

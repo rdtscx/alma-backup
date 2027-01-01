@@ -609,7 +609,7 @@ extension AgentPaneView {
     /// leaves some out.
     private func shownApps(_ pane: HerdrPane) -> [AgentApp] {
         AgentApp.allCases.filter { a in
-            (!a.needsFolder || pane.cwd != nil) && (a != .desktop || app.hasScreen(on: computer)) && (a.feature.map(app.settings.shows) ?? true)
+            (!a.needsFolder || pane.cwd != nil) && (a != .terminal || machine(of: pane) == nil) && (a != .desktop || app.hasScreen(on: computer)) && (a.feature.map(app.settings.shows) ?? true)
         }
     }
 
@@ -654,7 +654,8 @@ extension AgentPaneView {
         Haptics.selection()
         guard let backend = app.backend(on: computer) else { return }
         dockTab = tab
-        dock = AgentDockModel(paneID: paneID, cwd: agentsHere?.snapshot.pane(paneID)?.cwd ?? lastPane?.cwd,
+        let pane = agentsHere?.snapshot.pane(paneID) ?? lastPane
+        dock = AgentDockModel(paneID: paneID, cwd: pane?.cwd, machine: pane.flatMap(machine(of:)),
                               backend: backend, chat: agentsHere?.chatModel(for: paneID))
     }
 
@@ -4060,7 +4061,7 @@ private struct AgentPromptBanner: View {
                 }
                 .scrollBounceBehavior(.basedOnSize)
                 .layoutValue(key: PromptCardScrolls.self, value: 2)
-                if editing == nil, let label = prompt.submit.flatMap({ prompt.cursor != nil ? $0.label : nil }) ?? (prompt.submitsByEnter ? String(localized: "Submit") : nil) {
+                if editing == nil, let label = prompt.submitLabel ?? (prompt.submitsByEnter ? String(localized: "Submit") : nil) {
                     submitButton(label, in: prompt, ready: prompt.options.contains { o in
                         guard let sc = o.checked else { return false }
                         return pendingChecks[o.number] ?? sc
@@ -4324,18 +4325,32 @@ private struct AgentPromptBanner: View {
     /// the option's own keys when it has them (agy's approval panel), a
     /// pause between their groups.
     private func press(_ number: String, row: Int, in prompt: PendingPrompt) async throws {
-        if let keys = prompt.keys(of: number), !keys.isEmpty {
-            for (i, group) in keys.enumerated() {
-                if i > 0 { try await Task.sleep(for: .milliseconds(700)) }
-                try await agents.sendKeys(pane, group)
-            }
-            return
-        }
+        if let keys = prompt.keys(of: number), !keys.isEmpty { return try await send(keys) }
         if let steps = prompt.steps(to: row) {
             try await agents.sendKeys(pane, Self.move(steps) + ["enter"])
         } else {
             try await agents.sendText(pane, number)
         }
+    }
+
+    private func send(_ keys: [[String]]) async throws {
+        for (i, group) in keys.enumerated() {
+            if i > 0 { try await Task.sleep(for: .milliseconds(700)) }
+            try await agents.sendKeys(pane, group)
+        }
+    }
+
+    /// The user's words in the field the option opens (Dim's "Type your own
+    /// answer"), in place of what it holds, and sent.
+    private func fill(_ field: PendingPrompt.Write, of option: PendingPrompt.Option, with words: String) async throws {
+        if let keys = option.keys {
+            try await send(keys)
+            try await Task.sleep(for: .milliseconds(300))
+        }
+        if field.erase > 0 { try await agents.sendKeys(pane, Array(repeating: "backspace", count: field.erase)) }
+        try await agents.sendText(pane, words)
+        try await Task.sleep(for: .milliseconds(300))
+        try await send(field.done)
     }
 
     /// Ticks the box on `row`: Enter, or Space where the keys under the
@@ -4432,6 +4447,24 @@ private struct AgentPromptBanner: View {
             guard let now = await confirm(seen) else { return }
             let i = Self.index(index, of: seen, in: now)
             let option = now.options[i]
+            if let field = option.write {
+                withAnimation(Motion.bouncy) { chosen = option.number }
+                do {
+                    try await fill(field, of: option, with: words)
+                } catch {
+                    withAnimation(Motion.snappy) {
+                        chosen = nil
+                        failure = error.localizedDescription
+                        // Another tap on the row brings the words back.
+                        draft = words
+                        draftFor = seen.options[index].number
+                    }
+                    Haptics.notify(.error)
+                }
+                try? await Task.sleep(for: .milliseconds(300))
+                await reread()
+                return
+            }
             if option.isWriteIn {
                 guard await openWriteIn(i, in: now) else {
                     withAnimation(Motion.snappy) {
@@ -4479,9 +4512,9 @@ private struct AgentPromptBanner: View {
             Task {
                 if let now = await confirm(seen) {
                     // agy's: Enter answers from any row; else Enter on the Submit row.
-                    let keys = now.submitsByEnter ? ["enter"] : now.submit.flatMap { now.steps(to: $0.row) }.map { Self.move($0) + ["enter"] }
+                    let keys = now.submitKeys ?? (now.submitsByEnter ? [["enter"]] : now.submit.flatMap { now.steps(to: $0.row) }.map { [Self.move($0) + ["enter"]] })
                     if let keys {
-                        try? await agents.sendKeys(pane, keys)
+                        try? await send(keys)
                         try? await Task.sleep(for: .milliseconds(400))
                         await reread()
                     }
@@ -5738,8 +5771,8 @@ struct AgentComposer: View, Equatable {
         return ["model", "compact"].filter(names.contains)
     }
 
-    /// OpenCode's model is the computer's to switch; its /compact is not.
-    private var canCompact: Bool { pane.agent != "opencode" && modelPicker != nil || quickCommands.contains("compact") }
+    /// OpenCode's and Dim's model is the computer's to switch; their /compact is not.
+    private var canCompact: Bool { !AgentPickerState.hostSwitches(pane.agent) && modelPicker != nil || quickCommands.contains("compact") }
 
     /// What More holds: what the chat can do beyond a message.
     private var moreItems: [AttachMenuItem] {
@@ -5989,9 +6022,7 @@ struct RailProbe: UIViewRepresentable {
 
     @MainActor
     static var activeWindow: UIWindow? {
-        let windows = UIApplication.shared.connectedScenes
-            .compactMap { $0 as? UIWindowScene }
-            .flatMap(\.windows)
+        let windows = AppScenes.mains.flatMap(\.windows)
         return windows.first(where: \.isKeyWindow) ?? windows.first
     }
 

@@ -89,6 +89,9 @@ type Service struct {
 	// RemoteCall is getRemoteDaemon(hostId).call (remotehosts.Daemons.Call,
 	// G380); nil leaves a remote workspace's file reads to Node.
 	RemoteCall func(ctx context.Context, hostID, method string, params map[string]any, timeout time.Duration) (json.RawMessage, error)
+	// Machine runs a shell line on one of Herdr Core's machines, for the git
+	// of a folder there (machinegit.go); nil when there is no way to one.
+	Machine MachineRun
 	// SessionRoot resolves general.sessionWorkspaceRoot (default ~/Documents/Alma).
 	SessionRoot func(ctx context.Context, db *sql.DB) (string, error)
 
