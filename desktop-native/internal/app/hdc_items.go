@@ -85,6 +85,9 @@ func (a *App) hdcMarkdown(p *theme.Palette) *hdcMd {
 	// menu opens it in that computer's browser (brLinkMenu,
 	// hdtRemoteLinkItem).
 	click := func(url string, mods ui.Modifiers) bool {
+		if a.almaLinkOpen(url) { // alma_links.go: alma://thread/…, a file of a project
+			return true
+		}
 		if a.hdcOpenFileLink(url, mods) { // hdc_filelinks.go: a picture or a note previews in the dock, code opens in the editor
 			return true
 		}

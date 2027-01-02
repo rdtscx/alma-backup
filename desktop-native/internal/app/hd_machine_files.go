@@ -326,6 +326,18 @@ func (a *App) hdMachTreeRow(c *ui.Context, p *theme.Palette, m *hdMachSt, r hdMa
 			a.hdMachOpen(m, r.path)
 		}
 	}
+	row.ContextMenu(func(menu *ui.Menu) {
+		if menu.Item(i18n.T("references.actions.referenceFile", "Mention in chat")).Chosen() {
+			a.hdMachMention(m, r)
+		}
+		menu.Separator()
+		if menu.Item(i18n.T("fileExplorer.contextMenu.copyRelativePath", "Copy Relative Path")).Chosen() {
+			c.WriteClipboard(hdcRelPath(r.path, m.root))
+		}
+		if menu.Item(i18n.T("fileExplorer.contextMenu.copyAbsolutePath", "Copy Absolute Path")).Chosen() {
+			c.WriteClipboard(r.path)
+		}
+	})
 	d := m.dirs[r.path]
 	row.Children(func() {
 		if r.dir {
@@ -351,6 +363,23 @@ func (a *App) hdMachTreeRow(c *ui.Context, p *theme.Palette, m *hdMachSt, r hdMa
 		ui.Text(c.Key("err:"+r.path), d.err).FillWidth().PaddingStart(float32(r.level+1)*12 + 8 + 16.25).PaddingEnd(6.5).
 			FontSize(textXs).LineHeight(lhXs).TextColor(p.MutedForeground).TextAlign(ui.Start)
 	}
+}
+
+// hdMachMention puts @path of r into the chat's composer, as the agent on
+// that machine reads it: relative to its folder (GitHub: #1764).
+func (a *App) hdMachMention(m *hdMachSt, r hdMachRow) {
+	sel := a.hdcSelection()
+	if sel == nil || artHdOwnerOf(sel) != m.owner {
+		return
+	}
+	p := hdcRelPath(r.path, m.root)
+	if r.dir {
+		p += "/"
+	}
+	d := a.hdcSt().draft(sel.HostID + ":" + sel.Pane.ID)
+	d.text = outMention(d.text, p)
+	d.caret, d.focus = len([]rune(d.text)), true
+	a.hdQuoteShowChat()
 }
 
 func (a *App) hdMachPreview(c *ui.Context, p *theme.Palette, m *hdMachSt) {

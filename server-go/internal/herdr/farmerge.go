@@ -347,7 +347,7 @@ func (rt *Runtime) farHits(r *http.Request, query string) []any {
 	for _, p := range rt.farParts(r, path, farSearchGood, farSearchWait, true) {
 		for _, h := range objsIn(p.answer.Val("hits")) {
 			if id, _ := h.Val("pane").(string); isCoreID(id) && MachineOf(fromCoreID(id)) == "" {
-				out = append(out, obj("pane", farSleepPrefix(p.machine)+fromCoreID(id), "snippet", h.Val("snippet")))
+				out = append(out, saidObj("pane", farSleepPrefix(p.machine)+fromCoreID(id), h.Val("snippet"), jsonx.Truthy(h.Val("apart"))))
 			}
 		}
 	}
@@ -428,7 +428,7 @@ func (rt *Runtime) farArchiveSearch(ctx context.Context, query string, ids []any
 			short[i] = jsonx.Truthy(o.Val("cut"))
 			for _, h := range objsIn(o.Val("hits")) {
 				if id, _ := h.Val("id").(string); id != "" {
-					found[i] = append(found[i], obj("id", farSleepPrefix(name)+id, "snippet", h.Val("snippet")))
+					found[i] = append(found[i], saidObj("id", farSleepPrefix(name)+id, h.Val("snippet"), jsonx.Truthy(h.Val("apart"))))
 				}
 			}
 		})

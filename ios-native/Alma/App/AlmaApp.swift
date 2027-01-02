@@ -143,6 +143,20 @@ struct AppSurroundings: ViewModifier {
             // Settings → Appearance → Text Size.
             .modifier(TextSizeOverride())
             .modifier(PhoneWidth())
+            .modifier(AccentInBars())
+    }
+}
+
+/// Before iOS 26 a navigation stack with no tint of its own gives its bar
+/// the app's accent as one fixed colour, in the OS's look and not the
+/// window's: with Dark picked here and the phone in light, Back was dark
+/// grey on a dark bar, and white on white the other way round
+/// (postmortem/829). Told the accent by name, it follows the window. From
+/// iOS 26 on the bar's buttons are plain ink on glass, which a tint would
+/// colour.
+private struct AccentInBars: ViewModifier {
+    func body(content: Content) -> some View {
+        if #available(iOS 26, *) { content } else { content.tint(Theme.accent) }
     }
 }
 

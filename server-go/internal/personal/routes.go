@@ -37,6 +37,9 @@ type Service struct {
 	// OnNodeStartRecovery receives the startup-recovery thread IDs claimed by Node at op start.
 	OnNodeStartRecovery   func(ctx context.Context, threadIDs []string)
 	OnNodeRecoverySettled func(ctx context.Context, threadID string)
+	// OnMainSet is told which conversation was just chosen as the main one
+	// (PUT /api/personal/main).
+	OnMainSet func(ctx context.Context, threadID string)
 
 	nodeIn atomic.Bool // Node's start op came (G38)
 	goBoot atomic.Bool // G38: Go attached the agent at a lazy boot
@@ -150,6 +153,9 @@ func (s *Service) setMain(w http.ResponseWriter, r *http.Request, b []byte, over
 	}
 	if err != nil {
 		return fail(w, r, err)
+	}
+	if s.OnMainSet != nil {
+		s.OnMainSet(r.Context(), id)
 	}
 	httpx.JSON(w, r, 200, a.Overview(r.Context()))
 	return nil

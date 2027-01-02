@@ -97,6 +97,26 @@ extension ChatMessage {
         }
     }
 
+    /// A row nobody is meant to read: the model's own context, the Mac's
+    /// reminders to her, a reply with nothing to say.
+    var isMachineRow: Bool {
+        if role == .system || metadata.isCompactionSummary || metadata.isCompactionIndicator { return true }
+        if isHiddenRepeat || isSilentReply { return true }
+        if role == .user, metadata.raw["personalNudge"]?.bool == true { return true }
+        // Startup recovery's envelope (RecoveryMessage.swift) is the model's,
+        // not something the user said: the "[System: The app was restarted…"
+        // text drew as the user's own bubble in a bot DM (yetone, 12-22).
+        return isRecoveryInjected
+    }
+
+    /// A failure ended this reply and the person didn't: what it says may be
+    /// half of it, or nothing but its steps. A `genfail-` row is the error
+    /// itself, so it needs no second word. Same rule as the desktop's
+    /// msgWasCut (msg_interrupted.go).
+    var wasCut: Bool {
+        role == .assistant && metadata.turnEndReason == "error" && metadata.raw["stopped"]?.bool != true && !id.hasPrefix("genfail-")
+    }
+
     /// Posted in one piece by the personal agent, not streamed by a turn.
     var isPostedWhole: Bool { role == .assistant && metadata.raw["personal"] != nil }
 
@@ -1859,8 +1879,9 @@ struct MessagePreview: View {
     }
 }
 
-/// The message as plain selectable text: drag the handles to copy any part,
-/// or quote it: the composer replies to the message with just that passage.
+/// The message as plain selectable text: drag the handles, then Copy the
+/// passage under the text, or quote it: the composer replies to the message
+/// with just that passage.
 struct SelectTextSheet: View {
     let text: String
     /// Reply to the message quoting the selected passage; nil where the
@@ -1875,6 +1896,22 @@ struct SelectTextSheet: View {
         NavigationStack {
             SelectableText(text: text, selection: $selection, onQuote: onQuote.map { q in { q($0); dismiss() } },
                            onAskSide: onAskSide.map { q in { q($0); dismiss() } })
+                .ignoresSafeArea(.container, edges: .bottom)
+                .overlay(alignment: .bottom) {
+                    PassageBar(selected: !selection.text.isEmpty, copy: {
+                        UIPasteboard.general.string = selection.exact(in: SelectableText.styled(text).string)
+                        Haptics.impact(.light)
+                        dismiss()
+                    }, quote: onQuote.map { quote in {
+                        Haptics.selection()
+                        quote(selection)
+                        dismiss()
+                    } }, askSide: onAskSide.map { ask in {
+                        Haptics.selection()
+                        ask(selection)
+                        dismiss()
+                    } })
+                }
                 .background(Theme.Surface.background)
                 .navigationTitle("Select Text")
                 .navigationBarTitleDisplayMode(.inline)
@@ -1889,45 +1926,81 @@ struct SelectTextSheet: View {
                             dismiss()
                         }
                     }
-                    if let onQuote {
-                        ToolbarItem(placement: .bottomBar) {
-                            Button {
-                                Haptics.selection()
-                                onQuote(selection)
-                                dismiss()
-                            } label: {
-                                // A Label collapses to its icon in a bottom bar.
-                                HStack(spacing: 6) {
-                                    Image(systemName: "text.quote")
-                                    // Beside Ask in Side Chat there is room for the short one:
-                                    // with the long one the bar folds into a "…".
-                                    Text(selection.text.isEmpty ? "Select a passage to quote" : onAskSide == nil ? "Quote Selection" : "Quote")
-                                }
-                                .padding(.horizontal, 8)
-                            }
-                            .disabled(selection.text.isEmpty)
-                        }
-                    }
-                    if let onAskSide, !selection.text.isEmpty {
-                        ToolbarItem(placement: .bottomBar) {
-                            Button {
-                                Haptics.selection()
-                                onAskSide(selection)
-                                dismiss()
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: "plus.bubble")
-                                    Text("Ask in Side Chat")
-                                }
-                                .padding(.horizontal, 8)
-                            }
-                            .accessibilityIdentifier("askInSideChat")
-                        }
-                    }
                 }
         }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
+    }
+}
+
+/// What to do with the selected passage, under the text. Copy comes first,
+/// as the most common: it was only in the menu over the selection, behind
+/// our own two. Not a toolbar, whose bottom bar folds the third action into
+/// a "…" on every iPhone: the icons go first, where three don't fit.
+struct PassageBar: View {
+    let selected: Bool
+    let copy: () -> Void
+    let quote: (() -> Void)?
+    let askSide: (() -> Void)?
+    @Namespace private var glass
+
+    /// Kept clear at the end of the text, so its last line scrolls out from
+    /// under the bar.
+    static let room: CGFloat = 60
+
+    var body: some View {
+        Group {
+            if selected {
+                ViewThatFits(in: .horizontal) {
+                    actions(icons: true)
+                    actions(icons: false)
+                    ScrollView(.horizontal) { actions(icons: false) }.scrollIndicators(.hidden)
+                }
+            } else if quote != nil {
+                piece("hint") {
+                    HStack(spacing: 6) {
+                        Image(systemName: "text.quote")
+                        Text("Select a passage to quote")
+                    }
+                    .foregroundStyle(.secondary)
+                }
+            }
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, 8)
+    }
+
+    private func actions(icons: Bool) -> some View {
+        HStack(spacing: 8) {
+            action("Copy", "doc.on.doc", icons, id: "copySelection", copy)
+            if let quote { action("Quote", "text.quote", icons, id: "quoteSelection", quote) }
+            if let askSide { action("Ask in Side Chat", "plus.bubble", icons, id: "askInSideChat", askSide) }
+        }
+        .composerGlassContainer(spacing: 4)
+    }
+
+    private func action(_ title: LocalizedStringKey, _ symbol: String, _ icon: Bool, id: String, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            piece(id) {
+                HStack(spacing: 6) {
+                    if icon { Image(systemName: symbol) }
+                    Text(title)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .accessibilityIdentifier(id)
+    }
+
+    private func piece(_ id: String, @ViewBuilder _ words: () -> some View) -> some View {
+        words()
+            .font(.body)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, 16)
+            .frame(minHeight: 44)
+            .contentShape(Capsule())
+            .composerGlassPiece(Capsule(), id: id, in: glass, interactive: id != "hint")
     }
 }
 
@@ -1937,6 +2010,23 @@ struct SelectTextSheet: View {
 struct QuotedSelection: Equatable {
     var text = ""
     var range: NSRange?
+
+    /// The passage letter for letter, out of the text shown: `text` is
+    /// trimmed for a quote, and a copied line of code keeps its indent.
+    func exact(in shown: String) -> String {
+        guard let range, NSMaxRange(range) <= (shown as NSString).length else { return text }
+        return (shown as NSString).substring(with: range)
+    }
+}
+
+extension UIMenu {
+    /// The menu over a passage: the system's Copy first, then what the page
+    /// does with a passage, then the rest of the system's (Look Up,
+    /// Translate…). With the page's own in front, Copy was a page further.
+    static func overSelection(own: [UIMenuElement], system: [UIMenuElement]) -> UIMenu {
+        func edits(_ e: UIMenuElement) -> Bool { (e as? UIMenu)?.identifier == .standardEdit }
+        return UIMenu(children: system.filter(edits) + own + system.filter { !edits($0) })
+    }
 }
 
 struct SelectableText: UIViewRepresentable {
@@ -1956,7 +2046,7 @@ struct SelectableText: UIViewRepresentable {
         // Distinct blue selection highlight instead of inheriting the app's
         // low-contrast monochrome AccentColor.
         view.tintColor = .systemBlue
-        view.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 32, right: 16)
+        view.textContainerInset = UIEdgeInsets(top: 12, left: 16, bottom: 32 + PassageBar.room, right: 16)
         view.textContainer.lineFragmentPadding = 0
         view.alwaysBounceVertical = true
         view.dataDetectorTypes = [.link]
@@ -1989,7 +2079,7 @@ struct SelectableText: UIViewRepresentable {
             if s != parent.selection { parent.selection = s }
         }
 
-        /// "Quote" first in the menu over a selection, next to Copy.
+        /// "Quote" in the menu over a selection, next to Copy.
         func textView(_ view: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]) -> UIMenu? {
             guard range.length > 0 else { return nil }
             func act(_ title: String, _ symbol: String, _ then: @escaping (QuotedSelection) -> Void) -> UIAction {
@@ -2003,7 +2093,7 @@ struct SelectableText: UIViewRepresentable {
             }
             let own = [parent.onQuote.map { act(String(localized: "Quote"), "text.quote", $0) },
                        parent.onAskSide.map { act(String(localized: "Ask in Side Chat"), "plus.bubble", $0) }].compactMap { $0 }
-            return own.isEmpty ? nil : UIMenu(children: own + suggestedActions)
+            return own.isEmpty ? nil : .overSelection(own: own, system: suggestedActions)
         }
     }
 
@@ -2162,9 +2252,7 @@ struct ReasoningRow: View {
             .zIndex(1)
             if expanded {
                 // Flows in at an even pace, as in the activity rail.
-                Reveal(text: Self.joined(parts.map(\.text)), streaming: streaming, fromStart: false) { shown, live, tail in
-                    LiveThinking(text: shown, live: live, tail: tail)
-                }
+                FlowingThinking(text: Self.joined(parts.map(\.text)), streaming: streaming)
                 .padding(.leading, 12)
                 .overlay(alignment: .leading) { Rectangle().fill(Theme.Surface.separator).frame(width: 2) }
             }

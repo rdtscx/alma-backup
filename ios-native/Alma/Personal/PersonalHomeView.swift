@@ -254,6 +254,8 @@ struct PersonalHomeView: View {
             let typing = PersonalThread.model(app, was).composerFocused
             threadId = to
             if typing { app.threadModel(for: to).focusComposer() }
+            // Moved by the person, on another device: nothing to tell.
+            guard n.userInfo?["byHerself"] as? Bool ?? true else { return }
             withAnimation(Motion.snappy) { movedFrom = from }
         }
         .onChange(of: listedNow) { old, now in

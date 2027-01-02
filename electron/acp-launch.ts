@@ -453,6 +453,7 @@ function acpExtraPathDirs(): string[] {
         path.join(home, '.bun', 'bin'),
         path.join(home, '.cargo', 'bin'),
         path.join(home, '.npm-global', 'bin'),
+        path.join(home, '.opencode', 'bin'), // its installer's; the PATH line goes to one shell's file only
     ];
 }
 

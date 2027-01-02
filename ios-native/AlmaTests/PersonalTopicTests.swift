@@ -56,6 +56,31 @@ final class PersonalTopicTests: XCTestCase {
         XCTAssertEqual(ComposerDrafts.load(old, mac: nil), "old words")
     }
 
+    /// New Chat on the Mac: the phone goes along, with nothing to tell
+    /// (GitHub: alma-releases#1160).
+    func testGoesAlongWithAnotherDevice() {
+        XCTAssertTrue(PersonalMain.mayFollow(stored: "old", main: "new"))
+        XCTAssertFalse(PersonalMain.mayFollow(stored: "old", main: "old"))
+        // A Mac that doesn't say; nothing kept here; a chat not made yet.
+        XCTAssertFalse(PersonalMain.mayFollow(stored: "old", main: nil))
+        XCTAssertFalse(PersonalMain.mayFollow(stored: nil, main: "new"))
+        XCTAssertFalse(PersonalMain.mayFollow(stored: "", main: "new"))
+        XCTAssertFalse(PersonalMain.mayFollow(stored: "draft-1", main: "new"))
+
+        let app = AppModel(), old = id("old"), new = id("new")
+        PersonalThread.store(old, for: nil)
+        ComposerDrafts.save(old, "half a sen", mac: nil)
+        var byHerself: Bool?
+        let watch = NotificationCenter.default.addObserver(forName: PersonalMain.topicMoved, object: nil, queue: nil) { n in
+            byHerself = n.userInfo?["byHerself"] as? Bool
+        }
+        defer { NotificationCenter.default.removeObserver(watch) }
+        PersonalMain.follow(from: old, to: new, app, byHerself: false)
+        XCTAssertEqual(PersonalThread.stored(for: nil), new)
+        XCTAssertEqual(ComposerDrafts.load(new, mac: nil), "half a sen")
+        XCTAssertEqual(byHerself, false)
+    }
+
     func testTheSettingIsOffUntilAskedFor() {
         XCTAssertFalse(PersonalRules(.object([:])).newTopics)
         XCTAssertTrue(PersonalRules(.object(["newTopics": .bool(true)])).newTopics)

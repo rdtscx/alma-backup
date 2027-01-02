@@ -144,16 +144,20 @@ func TestReplySheetsShelf(t *testing.T) {
 	}
 }
 
-// One file has its label at its side, down at its foot; so has each of
-// several that something was said of, in full.
-func TestReplySheetsBeside(t *testing.T) {
+// One file alone has its label under it too, and room for what was said of
+// it; several that something was said of stand side by side all the same. The
+// empty page next to a sheet opens nothing.
+func TestReplySheetsSaid(t *testing.T) {
 	const said = "Sales by region and month, with the two outliers explained and next quarter's forecast on the last page."
 	faces := map[string][]byte{"/o/report.pdf": sheetJPEG(420, 594), "/o/deck.pdf": sheetJPEG(880, 495)}
-	for _, n := range []int{1, 2} {
+	for _, tc := range []struct {
+		n    int
+		said string
+	}{{1, ""}, {1, said}, {2, said}} {
 		var ran []string
 		a, tt, wait := sheetRig(t, 700, faces, nil, func(a *App, c *ui.Context) (out []replyFile) {
-			out = append(out, sheetTestFile(a, "/o/report.pdf", said, &ran))
-			if n == 2 {
+			out = append(out, sheetTestFile(a, "/o/report.pdf", tc.said, &ran))
+			if tc.n == 2 {
 				out = append(out, sheetTestFile(a, "/o/deck.pdf", "", &ran))
 			}
 			return out
@@ -163,16 +167,29 @@ func TestReplySheetsBeside(t *testing.T) {
 		})
 		r, _ := tt.Find("Open report.pdf")
 		name, _ := tt.Find("report")
-		cap, ok := tt.Find(said)
-		if !ok || name.X < r.X+80 || cap.X != name.X || cap.Y < name.Y+name.H-1 || r.Y+r.H-cap.Y-cap.H > 30 {
-			t.Errorf("%d: sheet %+v, name %+v, what was said %+v", n, r, name, cap)
+		if name.X != r.X || name.Y < r.Y+sheetMinH {
+			t.Errorf("%d: sheet %+v, its name %+v isn't under it", tc.n, r, name)
 		}
-		if n == 2 {
-			d, _ := tt.Find("Open deck.pdf")
-			dn, _ := tt.Find("deck")
-			if d.X != r.X || d.Y < r.Y+r.H || dn.X != name.X {
-				t.Errorf("the second is %+v under %+v, names at %v and %v", d, r, name.X, dn.X)
+		if tc.said != "" {
+			words, ok := tt.Find(said)
+			if !ok || words.X != name.X || words.Y < name.Y+name.H || words.W < 190 || words.W > sheetAloneW {
+				t.Errorf("%d: name %+v, what was said %+v", tc.n, name, words)
 			}
+		}
+		if tc.n == 1 {
+			if r.H < sheetH {
+				t.Errorf("a file alone is %+v", r)
+			}
+			tt.ClickAt(r.X+r.W+20, r.Y+40)
+			tt.Frame()
+			if len(ran) > 0 {
+				t.Errorf("a click beside the sheet opened %q", ran)
+			}
+			continue
+		}
+		d, _ := tt.Find("Open deck.pdf")
+		if dn, _ := tt.Find("deck"); d.Y != r.Y || d.X < r.X+r.W || dn.Y != name.Y {
+			t.Errorf("the second is %+v next to %+v, names at %v and %v", d, r, name.Y, dn.Y)
 		}
 	}
 }

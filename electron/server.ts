@@ -297,6 +297,7 @@ import {
     parseProjectConfig,
 } from './projectCard';
 import { additionalPathsForWorkspacePath, registerProjectFolderRoutes } from './projectFolders';
+import { findSameFolder } from './sameFolder';
 import { consultDigestForDraft, emptyAnswerError, registerProjectCardConsultRoutes, resolveConsultModel } from './projectCardConsult';
 import { registerEmailGoBridge, registerEmailRoutes } from './channels/email-api';
 import { registerSupportRoutes } from './support/support-api';
@@ -14178,7 +14179,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                         apiKey: provider.apiKey,
                         baseURL: provider.baseURL,
                         modelId,
-                        fetch: aihubmixFetch,
+                        fetch: wrapFetchWithRefusedParams(modelId, aihubmixFetch),
                     });
                     console.log(`[aihubmix] Using Responses API for model: ${modelId}`);
                 } else {
@@ -14186,7 +14187,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                         apiKey: provider.apiKey,
                         baseURL: provider.baseURL,
                         modelId,
-                        fetch: aihubmixFetch,
+                        fetch: wrapFetchWithRefusedParams(modelId, aihubmixFetch),
                     });
                 }
                 break;
@@ -14218,7 +14219,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     name: 'moonshot',
                     apiKey: provider.apiKey,
                     baseURL: moonshotBaseURL,
-                    fetch: openaiNetworkFetch,
+                    fetch: wrapFetchWithRefusedParams(modelId, openaiNetworkFetch),
                 });
                 model = moonshot(modelId);
                 break;
@@ -14229,7 +14230,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     name: 'volcengine',
                     apiKey: provider.apiKey,
                     baseURL: volcengineBaseURL,
-                    fetch: openaiNetworkFetch,
+                    fetch: wrapFetchWithRefusedParams(modelId, openaiNetworkFetch),
                 });
                 model = volcengine(modelId);
                 break;
@@ -14346,7 +14347,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     apiVersion: provider.isResponseAPI ? undefined : provider.apiVersion || '2024-08-01-preview',
                     // Use deployment-based URLs: {baseURL}/openai/deployments/{modelId}{path}?api-version={apiVersion}
                     useDeploymentBasedUrls: !provider.isResponseAPI,
-                    fetch: withResponsesMessageType(azureTestFetch(openaiNetworkFetch)),
+                    fetch: withResponsesMessageType(wrapFetchWithRefusedParams(modelId, azureTestFetch(openaiNetworkFetch))),
                 });
                 model = provider.isResponseAPI ? azure.responses(modelId) : azure.chat(modelId);
                 break;
@@ -14360,7 +14361,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     name: 'zai-coding-plan',
                     apiKey: provider.apiKey,
                     baseURL: zaiBaseURL,
-                    fetch: openaiNetworkFetch,
+                    fetch: wrapFetchWithRefusedParams(modelId, openaiNetworkFetch),
                 });
                 model = zai(modelId);
                 break;
@@ -14413,7 +14414,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     const openai = createOpenAI({
                         apiKey: provider.apiKey,
                         baseURL: provider.baseURL || undefined,
-                        fetch: openaiNetworkFetch,
+                        fetch: wrapFetchWithRefusedParams(modelId, openaiNetworkFetch),
                     });
                     model = openai(modelId);
                 }
@@ -14425,7 +14426,7 @@ Write it in the same language as the user's message (or the agent's reply if the
                     name: 'ollama',
                     apiKey: provider.apiKey || 'ollama',
                     baseURL: ollamaBaseURL,
-                    fetch: openaiNetworkFetch,
+                    fetch: wrapFetchWithRefusedParams(modelId, openaiNetworkFetch),
                 });
                 model = ollama(modelId);
                 break;
@@ -39896,7 +39897,13 @@ ${memoryList}`;
 
             // Check if workspace with this path already exists (scoped to the same
             // host — an identical path locally and remotely are different projects)
-            const existing = databaseService.getWorkspaceByPath(workspacePath, remoteHostId ?? null);
+            let existing = databaseService.getWorkspaceByPath(workspacePath, remoteHostId ?? null);
+            // The same folder by another path is the same project.
+            let aliased = false;
+            if (!existing && !remoteHostId && !isTemporary) {
+                existing = findSameFolder(databaseService.getAllWorkspaces({ includeHiddenTemporary: true, includeArchived: true }), workspacePath);
+                aliased = !!existing;
+            }
             if (existing?.archivedAt) {
                 // Re-adding an archived project restores it with its threads.
                 const restored = databaseService.updateWorkspace(existing.id, { archivedAt: null, showInList: true }) ?? existing;
@@ -39911,6 +39918,11 @@ ${memoryList}`;
                 res.status(200).json(shown);
                 this.broadcastThreadSync('workspace_created', shown);
                 return;
+            }
+            if (existing && aliased) {
+                // Handed over rather than refused: a client looks a refused
+                // path up by its text, and finds nothing.
+                return res.status(200).json(existing);
             }
             if (existing) {
                 return res.status(409).json({ error: 'Workspace with this path already exists', workspace: existing });
@@ -41537,6 +41549,8 @@ ${memoryList}`;
                         usage: { purpose: 'tool', threadId: input.threadId },
                     }),
                 parseModel: parseModelString,
+                isAgentProvider: providerId => databaseService.getAllProviders().some(p => p.id === providerId && p.type === 'acp'),
+                listModels: () => this.listEnabledModelStrings(),
             });
             if (!resolved) {
                 if (!res.writableEnded) res.status(400).json({ error: PROMPT_OPTIMIZE_NO_MODEL });

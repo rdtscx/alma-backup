@@ -81,6 +81,19 @@ Everything herdr has, Alma has too:
 - The computer at the bottom right of the sidebar is the one you see. Click it to switch to another or add one.
 - **Worktree…** in a workspace's menu gives every new chat its own copy of the code, on a branch of its own. If the folder isn't a repository but holds a few side by side, such as `api` and `web`, a chat gets a worktree of each, all on the same new branch, with files like `AGENTS.md` copied along.
 
+## Find what was said
+
+Search looks at what you and the agents said, not just at the names of chats. The words don't have to be in one message: "login cafe" finds the chat where you wrote one and the agent the other.
+
+- **On the computer**: type in search (⌘K, or Ctrl+K). For chats that are closed, choose **Past chats…** in the menu of the filter icon beside the list's tabs.
+- **On the phone**: the search field over the agents list. Closed chats are behind the **Archived** row in that list, with a search of their own.
+
+Past chats are the ones you archived, and the Claude Code, Codex and Antigravity sessions from the last 60 days in the folders of your workspaces, up to 20 a folder. Open one to go on with it. Alma reads the agents' own session files on that computer when you search; it keeps no copy of them and sends nothing out.
+
+## Let one agent go on where another stopped
+
+**Hand off…** in a chat's menu gives the last messages, word for word, to another agent or another computer, and back again. To have one chat direct several agents, switch on **Lead mode** in the same menu. Both are on the [Lead](/features/lead) page.
+
 ## Herdr Core and the herdr TUI
 
 Alma runs agents in Herdr Core. If you already have chats in the herdr TUI, a note above the list offers to move them.

@@ -5,6 +5,7 @@ import (
 	"database/sql"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -336,4 +337,128 @@ func TestBotNewTopicTakesTheExchangeAlong(t *testing.T) {
 	if err := db.QueryRow(`SELECT metadata FROM chat_threads WHERE id = 'main'`).Scan(&meta); err != nil || !strings.Contains(meta, `"archived"`) {
 		t.Fatal(meta, err)
 	}
+}
+
+// Several things at once with one bot (X: @huangqiqiqiqiqi): another chat
+// opens beside the main one, which stays where it is; each is the bot's, is
+// put away on its own, and then is among its past chats.
+func TestBotHasSeveralChatsOpen(t *testing.T) {
+	ctx := context.Background()
+	s, db, _ := botChatServer(t)
+	model := "openai:gpt-5"
+	bot, err := s.Bots.Registry.CreateBot(ctx, bots.CreateBotInput{Name: "Designer", Slug: "designer", Model: &model})
+	if err != nil {
+		t.Fatal(err)
+	}
+	main, _, _, err := s.newBotChat(ctx, bot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	sayInChat(t, db, main, "m1", "user", "the logo", "2026-12-30T01:00:00.000Z")
+	if _, err := db.Exec(`UPDATE chat_threads SET model = 'anthropic:claude-opus', reasoning_effort = 'high' WHERE id = ?`, main); err != nil {
+		t.Fatal(err)
+	}
+	str := func(q string, args ...any) string {
+		t.Helper()
+		var v sql.NullString
+		if err := db.QueryRow(q, args...).Scan(&v); err != nil {
+			t.Fatal(q, err)
+		}
+		return v.String
+	}
+	open := func(want ...string) {
+		t.Helper()
+		got, err := threadshttp.OpenBotChats(ctx, db, bot.ID, main)
+		if err != nil || len(got) != len(want) {
+			t.Fatalf("open chats: %v, want %v (%v)", got, want, err)
+		}
+		for _, id := range want {
+			if !slices.Contains(got, id) {
+				t.Fatalf("open chats: %v, want %v", got, want)
+			}
+		}
+	}
+
+	a, created, err := s.openBotChat(ctx, bot, "")
+	if err != nil || !created || a == main {
+		t.Fatal(a, created, err)
+	}
+	if got := str(`SELECT dm_thread_id FROM bots WHERE id = ?`, bot.ID); got != main {
+		t.Errorf("the bot's main chat moved to %s", got)
+	}
+	if got := str(`SELECT COALESCE(json_extract(metadata, '$.gtdStatus'), '') FROM chat_threads WHERE id = ?`, main); got == "archived" {
+		t.Error("the main chat was archived")
+	}
+	if got := str(`SELECT model || ' ' || reasoning_effort FROM chat_threads WHERE id = ?`, a); got != "anthropic:claude-opus high" {
+		t.Errorf("the new chat runs on %q", got)
+	}
+	if b, _ := s.resolveTurnBot(ctx, a, "", ""); b == nil || b.ID != bot.ID {
+		t.Errorf("who answers in it: %+v", b)
+	}
+	// Not used yet: handed out again, not a second empty one.
+	if id, created, err := s.openBotChat(ctx, bot, ""); err != nil || id != a || created {
+		t.Fatal(id, created, err)
+	}
+	sayInChat(t, db, a, "a1", "user", "the website", "2026-12-30T02:00:00.000Z")
+	b, created, err := s.openBotChat(ctx, bot, "")
+	if err != nil || !created || b == a {
+		t.Fatal(b, created, err)
+	}
+	open(a, b)
+	if past, err := s.pastBotChats(ctx, mustBot(t, s, bot.ID)); err != nil || len(past) != 0 {
+		t.Fatal(past, err)
+	}
+
+	// /new in one of them: a fresh one in its place, the others untouched.
+	c, created, err := s.openBotChat(ctx, bot, a)
+	if err != nil || !created || c == a || c == b {
+		t.Fatal(c, created, err)
+	}
+	open(b, c)
+	if past, err := s.pastBotChats(ctx, mustBot(t, s, bot.ID)); err != nil || len(past) != 1 {
+		t.Fatal(past, err)
+	}
+	if id, created, err := s.openBotChat(ctx, bot, c); err != nil || id != c || created {
+		t.Fatal("an empty chat is already the new one:", id, created, err)
+	}
+	for _, not := range []string{main, a, "nope"} {
+		if _, _, err := s.openBotChat(ctx, bot, not); err == nil {
+			t.Errorf("replaced %q, which is not an open chat of its", not)
+		}
+	}
+
+	// Another model in Settings is for all of them.
+	before := mustBot(t, s, bot.ID)
+	next := "openai:gpt-6"
+	after, err := s.Bots.Registry.UpdateBot(ctx, bot.ID, bots.UpdateBotInput{Model: &next})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.botModelToChat(ctx, before, after)
+	for _, id := range []string{main, b, c} {
+		if got := str(`SELECT model FROM chat_threads WHERE id = ?`, id); got != next {
+			t.Errorf("%s runs on %q", id, got)
+		}
+	}
+	if got := str(`SELECT model FROM chat_threads WHERE id = ?`, a); got == next {
+		t.Error("an archived chat took the new model")
+	}
+
+	// Alma's own other chats are ordinary ones.
+	alma, err := s.Bots.Registry.EnsureDefaultBot(ctx, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := s.openBotChat(ctx, alma, ""); err == nil {
+		t.Error("a bot's chat was opened for Alma")
+	}
+}
+
+func mustBot(t *testing.T, s *Server, id string) *bots.BotProfile {
+	t.Helper()
+	b, err := s.Bots.Registry.GetBot(context.Background(), id)
+	if err != nil || b == nil {
+		t.Fatal(b, err)
+	}
+	return b
 }

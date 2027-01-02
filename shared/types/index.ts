@@ -82,6 +82,7 @@ export interface AppSettings {
         infographicEnabled: boolean; // Enable infographic visualization feature
         companionEnabled?: boolean; // false: plain assistant, no emotion/fatigue/selfie/personality-evolution prompts
         sidebarAlmaCard?: boolean; // desktop: Alma's card at the sidebar's top; unset follows companionEnabled
+        sidebarAlmaSteady?: boolean; // desktop: her avatar keeps its size while her chat is open
         imageOffloadAt?: number; // images in a request that start sending the oldest half as paths (default 16); 0: never
         autoCollapseReasoning: boolean; // Keep reasoning process collapsed by default (even during streaming)
         modelUsageHistory: Record<string, number>; // modelId -> last used timestamp
@@ -348,6 +349,10 @@ export interface AppSettings {
     // The name phones and other devices see for this computer (Remote Access
     // settings). Empty or missing: the machine's own name (ComputerName/hostname).
     deviceName?: string;
+
+    // Names given to paired phones in Settings, by the phone's id; "" is the
+    // phone's own name again.
+    phoneNames?: Record<string, string>;
 
     // Mobile Relay settings — phone remote-controls this desktop through a
     // self-hosted reverse tunnel (relay-server/). The connect code is a

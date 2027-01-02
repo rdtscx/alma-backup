@@ -399,7 +399,7 @@ func (ps *hdcPaneSt) stopEffect(name string) {
 func (ps *hdcPaneSt) readPrompt(screen string) *herdr.PendingPrompt {
 	calls := ps.calls()
 	plain := herdr.PromptStripAnsi(screen)
-	if p := herdr.AlignPrompt(herdr.ParsePrompt(plain), calls); p != nil {
+	if p := herdr.AlignPrompt(hdcPromptOn(ps.slashAgent(), screen), calls); p != nil {
 		ps.scrollMu.Lock()
 		defer ps.scrollMu.Unlock()
 		p = herdr.MergeScrolled(ps.scrolled, p)
@@ -409,6 +409,14 @@ func (ps *hdcPaneSt) readPrompt(screen string) *herdr.PendingPrompt {
 	// No question on screen that makes sense: the transcript's, if it
 	// waits on one.
 	return herdr.PromptFromCall(calls, plain)
+}
+
+// slashAgent is whose agent the pane's is ("codex"), however herdr names it.
+func (ps *hdcPaneSt) slashAgent() string {
+	if ps.sel == nil {
+		return ""
+	}
+	return herdr.SlashAgent(ps.sel.Pane.Agent, ps.sel.Pane.SessionAgent)
 }
 
 func (ps *hdcPaneSt) calls() []herdr.ToolCall {
@@ -1241,7 +1249,7 @@ func hdcCmdRows(cmd string) int {
 func hdcPromptContext(c *ui.Context, p *theme.Palette, pr *hdcPromptSt, ctx *herdr.PromptContext, maxH float32) {
 	ui.Column(c).FillWidth().Gap(4.875).Padding(0, 9.75).Children(func() {
 		title := ctx.Title
-		if title == "" && ctx.Command != nil {
+		if title == "" && ctx.Command != nil && !ctx.Untitled {
 			title = i18n.T("herdr.prompt.command", "Command")
 		}
 		if title != "" {

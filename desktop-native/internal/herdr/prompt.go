@@ -61,6 +61,9 @@ type PromptContext struct {
 	// FromCall: the command is the transcript's (AlignPrompt), not the
 	// screen's.
 	FromCall bool `json:"-"`
+	// Untitled: the question itself says what is asked for ("Would you like
+	// to run the following command?"), so the command needs no heading.
+	Untitled bool `json:"-"`
 }
 
 // PromptSubmit is a multiple-choice question's closing row.
@@ -546,6 +549,7 @@ func ParsePrompt(screen string) *PendingPrompt {
 			}
 		}
 	}
+	codexApproval(whole, off+best.start, p)
 	return p
 }
 

@@ -305,6 +305,7 @@ var settingsExtra = []struct {
 	{"chat", "settings-chat-max-turn-cost", "settings.chat.maxTurnCostUsd", "Turn cost limit", "run limit turn cost usd dollars credits budget cap stop 运行限制 费用 上限 美元 预算", ""},
 	{"chat", "settings-chat-acp-idle-timeout", "settings.chat.acpIdleTimeoutMinutes", "ACP agent idle timeout", "acp agent idle timeout reap reclaim session resume prompt cache claude codex 空闲 回收 超时 会话 缓存", ""},
 	{"chat", "settings-chat-alma-card", "settings.chat.sidebarAlmaCard", "Alma card at the top of the sidebar", "alma card sidebar top main conversation hide 侧边栏 卡片 顶部 隐藏 主对话", ""},
+	{"chat", "settings-chat-alma-steady", "settings.chat.sidebarAlmaSteady", "Keep her avatar the same size when her chat opens", "alma avatar mascot picture size grow jump sidebar steady 头像 大小 放大 跳动 侧边栏", ""},
 	{"chat", "settings-chat-companion", "settings.chat.companionEnabled", "Companion persona", "companion persona emotion fatigue selfie personality evolution soul plain assistant 拟人 陪伴 情绪 疲劳 自拍 性格 纯助手", ""},
 	{"chat", "settings-chat-acp-max-idle", "settings.chat.acpMaxIdleSessions", "Idle ACP agents kept", "acp agent idle processes cap limit kept warm 空闲 进程 上限 数量", ""},
 	{"chat", "settings-chat-codex-ephemeral-chats", "settings.chat.codexEphemeralChats", "Temporary Codex sessions in chats", "codex acp ephemeral temporary session history record rollout ~/.codex/sessions 临时 会话 记录 聊天 一時 セッション 履歴", ""},

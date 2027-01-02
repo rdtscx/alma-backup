@@ -452,7 +452,7 @@ func (a *App) mzUserOptions(p *theme.Palette) *markdown.Options {
 	msgCopyOptions(o, &a.md)
 	o.Extensions = mzUserExtensions(s.prose.Extensions)
 	o.ShareSelection = s.prose.ShareSelection
-	o.OnLink, o.OnLinkClick = s.prose.OnLink, s.prose.OnLinkClick
+	o.OnLink, o.OnLinkClick = s.prose.OnLink, a.almaLinkClick(s.prose.OnLinkClick)
 	o.Reveal = nil
 	o.Block = nil
 	// w4UserLinkOptions wraps the CodeLink it finds; msgCopyOptions leaves

@@ -706,6 +706,14 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request, raw []byte, ove
 	if err != nil {
 		return err
 	}
+	// The same folder by another path is the same project.
+	aliased := false
+	if existing == nil && host == nil && isTemp != true {
+		if existing, err = projectOfFolder(ctx, db, p); err != nil {
+			return err
+		}
+		aliased = existing != nil
+	}
 	if existing != nil && jsonx.Truthy(existing.ArchivedAt()) {
 		restored, err := updateRow(ctx, db, existing.ID(), []string{"archived_at", "show_in_list"}, []any{nil, 1})
 		if err != nil {
@@ -730,6 +738,12 @@ func (s *Service) create(w http.ResponseWriter, r *http.Request, raw []byte, ove
 		}
 		httpx.JSON(w, r, 200, shown.obj)
 		s.effect("workspace_created", shown.obj)
+		return nil
+	}
+	if aliased {
+		// Handed over rather than refused: a client looks a refused path up
+		// by its text, and finds nothing.
+		httpx.JSON(w, r, 200, existing.obj)
 		return nil
 	}
 	if existing != nil {

@@ -354,6 +354,10 @@ func (a *App) openSettingsWindow() {
 			// colors, not the system's black or white ones (Discord: Xylo).
 			StateKey:          "settings",
 			HideWindowButtons: !mac,
+			// Never full screen: kept with its place, it came back filling
+			// the screen each time Settings opened, and read as a second
+			// Alma (alma-releases#939).
+			DisableFullScreen: true,
 		}
 		a.gb1Pageview("/settings") // gb1_analytics.go
 		if mac {

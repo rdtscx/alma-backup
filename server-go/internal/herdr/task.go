@@ -1123,7 +1123,7 @@ func (h *hubSession) startAgent(pane, agent string, args []string, account strin
 		if eo := envObj(env); eo != nil {
 			p.Set("env", eo)
 		}
-		_, _, err := h.call("agent.start", p, 40_000)
+		_, _, err := h.call("agent.start", p, agentStartCallMS)
 		if err == nil {
 			return name, nil
 		}
@@ -1440,7 +1440,35 @@ func (h *hubSession) sendTask(req taskRequest) (*taskResult, error) {
 	name := ""
 	if !req.asleep {
 		var err error
-		if name, err = h.startAgent(pane, agent, req.args, req.account, req.env); err != nil {
+		name, err = h.startAgent(pane, agent, req.args, req.account, req.env)
+		if startTimedOut(pane, err) {
+			// Not seen in time, on a computer too busy to start it or to say
+			// it did: once more, in a tab of its own (postmortem/883). The new
+			// tab opens before the old one closes: a workspace with no tab
+			// left closes too.
+			switch up, known := h.agentIn(pane); {
+			case up == agent:
+				err = nil // it came up right after
+			case known && up == "" && workspaceID != "":
+				p := obj("workspace_id", workspaceID, "focus", false)
+				if cwd != nil && *cwd != "" {
+					p.Set("cwd", dir(*cwd)) // the worktree already made for it, when it has one
+				}
+				if isCoreID(workspaceID) {
+					req.under(p)
+				}
+				made, _, e := h.call("tab.create", p, 0)
+				next, _ := firstPaneID(made)
+				if e != nil || next == "" {
+					break
+				}
+				log.Printf("[herdr] task %s: %v; once more in %s", pane, err, next)
+				h.dropBlank(pane, nil)
+				pane = next
+				name, err = h.startAgent(pane, agent, req.args, req.account, req.env)
+			}
+		}
+		if err != nil {
 			h.dropBlank(pane, err)
 			return nil, err
 		}
@@ -1512,6 +1540,33 @@ func madeWorktree(made any, cwd *string) (*string, string) {
 		return cwd, ""
 	}
 	return &path, branch
+}
+
+// startTimedOut says a new chat's agent was only not seen in time, which a
+// second try may put right: not one that isn't installed, refused what it was
+// given, waits on the person, or quit with an error.
+func startTimedOut(pane string, err error) bool {
+	e, ok := err.(*hubError)
+	return ok && isCoreID(pane) && e.isCode("timeout")
+}
+
+// agentIn is the agent the newest list has in a pane, "" for none; known is
+// false when the list can't be read or lacks the pane.
+func (h *hubSession) agentIn(pane string) (agent string, known bool) {
+	raw, err := h.snapshot()
+	if err != nil {
+		return "", false
+	}
+	s, ok := parseSnap(raw)
+	if !ok {
+		return "", false
+	}
+	for _, p := range s.panes {
+		if p.id == pane {
+			return p.agent, true
+		}
+	}
+	return "", false
 }
 
 // dropBlank closes the tab a new chat was opened in when its start failed

@@ -12,6 +12,7 @@ package app
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log"
 	"os"
@@ -588,11 +589,30 @@ func (a *App) fetchThreads() {
 	}()
 }
 
-func (a *App) loadModels(c *api.Client) {
+func (a *App) loadModels(c *api.Client) { a.loadModelsTry(c, 1) }
+
+// loadModelsTry is the nth read of the model list. One that failed is read
+// again, later each time, until it answers or another read starts: given up
+// on, the app had no model to offer until it was started again.
+func (a *App) loadModelsTry(c *api.Client, n int) {
 	seq := a.modelsFetchSeq.Add(1)
 	ms, err := c.Models(a.ctx)
 	if err != nil {
 		log.Printf("models: %v", err)
+		var refused *api.Error
+		if errors.As(err, &refused) && refused.Status < 500 {
+			return // it answered: asking again gets the same
+		}
+		time.AfterFunc(modelsRetryWait(n, false), func() {
+			if a.ctx != nil && a.ctx.Err() != nil {
+				return
+			}
+			a.onUI(func() {
+				if a.modelsFetchSeq.Load() == seq && (a.client == nil || a.client == c) {
+					go a.loadModelsTry(c, n+1)
+				}
+			})
+		})
 		return
 	}
 	a.update(func() {
@@ -756,8 +776,13 @@ func (a *App) state(id string) *threadState {
 		ts.list.FollowAnimation = &ui.Smooth
 		ts.list.FollowFrameRate = sfStreamFPS
 		ts.list.Estimate = cvRowEstimate
+		// Stamped before the eviction: with no time of use yet, the state being
+		// made was the oldest of all. Past maxLiveThreads a chat just created
+		// (not a.current until its caller says so) lost its state here, and the
+		// pane waited on a chat nobody was reading (postmortem 880).
+		ts.usedAt = nowMs()
 		a.states[id] = ts
-		a.evictStates()
+		a.evictStates(id)
 	}
 	ts.usedAt = nowMs()
 	return ts
@@ -799,13 +824,15 @@ func (ts *threadState) nextFetchStamp() int64 {
 	return stamp
 }
 
-func (a *App) evictStates() {
+// evictStates lets go of the live threads used longest ago, past
+// maxLiveThreads, and never of keep: the one its caller is about to use.
+func (a *App) evictStates(keep string) {
 	if len(a.states) <= maxLiveThreads {
 		return
 	}
 	var ids []string
 	for id := range a.states {
-		if id != a.current && !a.generating[id] {
+		if id != a.current && id != keep && !a.generating[id] {
 			ids = append(ids, id)
 		}
 	}

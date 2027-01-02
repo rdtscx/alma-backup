@@ -361,7 +361,9 @@ func (r *CallRouter) closeGoalPrompt(p *jsonx.Object, timeout time.Duration) err
 	}
 	if GoalPromptOpen(screen) && press("esc") == nil {
 		sleep(400)
+		return nil
 	}
+	shutCodexPanel(screen, func() error { return press("esc") }, read, sleep)
 	return nil
 }
 

@@ -534,7 +534,7 @@ func (a *App) hdsArchiveItem(c *ui.Context, p *theme.Palette, ch herdr.ArchivedC
 			meta := hdsShortTime(ch.ArchivedAt.UnixMilli(), now)
 			ui.Row(c).FillWidth().MinWidth(0).Gap(6.5).Children(func() {
 				at := g4Xs(c, meta, p.MutedForeground).Shrink(0).MaxLines(1).Ellipsis("…")
-				if said := s.find.said[ch.ID]; said != "" {
+				if said := s.find.said[ch.ID].Snippet; said != "" {
 					at.LineHeight(lhXs) // on the words' line
 					ui.Column(c.Key("said")).Grow(1).Shrink(1).MinWidth(0).Children(func() {
 						a.palSnippet(c, p, said, s.find.typed)

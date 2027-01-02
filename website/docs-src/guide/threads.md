@@ -93,6 +93,15 @@ One long chat with your personal agent piles up old topics. Turn on **Settings â
 
 The desktop app and the phones follow to the new chat and take along what you typed but did not send. **Earlier chat** in the notice takes you straight back. The switch is off by default and covers only the personal agent's main chat.
 
+## Several Chats with One Bot {#bot-chats}
+
+Besides its main chat, each bot you made can have several topics open at once, one for each thing it is on, each with its own context and title:
+
+- **Desktop**: point at the bot's row in the sidebar and click the plus, or right-click it and choose **New topic**. The topics stand under it, and the arrow after its name folds them away.
+- **Phones**: hold the bot's face, or the title in one of its chats, and choose **New Topic**. Its open topics are in both menus too.
+
+When something is done, archive its topic: it moves to the bot's Past chats, and the others stay as they are. Topics don't appear in the main chat list. `/new` in a topic starts over that topic alone. Messages from channels and scheduled tasks still go to the main chat, and changing the bot's model in Settings changes it in all its open chats.
+
 ## Auto-Titling
 
 Threads are automatically titled based on the first message. You can:

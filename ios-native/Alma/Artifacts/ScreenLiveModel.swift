@@ -3452,7 +3452,10 @@ final class ScreenLiveModel: Identifiable {
     // MARK: The Session sheet's facts
 
     /// The computer's name, as its pairing has it.
-    var computerName: String { backend?.displayName ?? "" }
+    var computerName: String {
+        let home = app.root ?? app
+        return home.pairings.first { $0.id == computerID }?.title ?? home.pairing?.title ?? backend?.displayName ?? ""
+    }
     /// The link to the computer is end-to-end encrypted.
     var linkEncrypted: Bool { backend?.isEncrypted ?? false }
 

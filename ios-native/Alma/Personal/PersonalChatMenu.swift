@@ -58,7 +58,7 @@ enum PersonalMain {
     /// when it shows the old one, moves there. Nothing is opened: whoever
     /// is somewhere else stays there.
     static let topicMoved = Notification.Name("alma.personal.topicMoved")
-    static func follow(from: String, to: String, _ app: AppModel) {
+    static func follow(from: String, to: String, _ app: AppModel, byHerself: Bool = true) {
         let mac = app.pairing?.id
         guard from != to, PersonalThread.stored(for: mac) == from else { return }
         if let typed = ComposerDrafts.load(from, mac: mac), !ComposerDrafts.hasDraft(to, mac: mac) {
@@ -66,7 +66,30 @@ enum PersonalMain {
             ComposerDrafts.save(from, "", mac: mac)
         }
         PersonalThread.store(to, for: mac)
-        NotificationCenter.default.post(name: topicMoved, object: to, userInfo: ["from": from])
+        NotificationCenter.default.post(name: topicMoved, object: to, userInfo: ["from": from, "byHerself": byHerself])
+    }
+
+    /// Another device made `main` her conversation (New Chat on the Mac):
+    /// this phone goes along at once. It used to hear of it only when it
+    /// connected again, and wrote in the old one until then. The Mac is
+    /// asked again first: the event may be from before a change made here.
+    static func changedElsewhere(_ main: String?, _ app: AppModel) {
+        let mac = app.pairing?.id
+        guard mayFollow(stored: PersonalThread.stored(for: mac), main: main), let api = app.api else { return }
+        Task {
+            guard let now = try? await api.personalOverview()?.threadId else { return }
+            guard app.pairing?.id == mac, let from = PersonalThread.stored(for: mac), mayFollow(stored: from, main: now) else { return }
+            if !app.threads.contains(where: { $0.id == now }) {
+                guard await api.threadExists(now) else { return }
+            }
+            follow(from: from, to: now, app, byHerself: false)
+        }
+    }
+
+    /// Nothing kept here yet (or a draft): home finds hers by itself.
+    nonisolated static func mayFollow(stored: String?, main: String?) -> Bool {
+        guard let stored, let main, !stored.isEmpty, !main.isEmpty else { return false }
+        return stored != main && !stored.hasPrefix("draft-")
     }
 
     /// Her page shows it: told where it is, and opened from the list

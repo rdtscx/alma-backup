@@ -292,6 +292,8 @@ type hdsState struct {
 	renameText, renameErr  string
 	renameBusy             bool
 	renameSelected         bool // the name was selected on open (origin's input.select())
+	renameSeeded           bool // the field has the name the tab shows
+	renameWas              string
 	newWs                  bool
 	newWsPres              presence
 	newWsFolder, newWsName string

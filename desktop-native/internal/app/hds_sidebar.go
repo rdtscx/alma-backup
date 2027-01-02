@@ -1095,13 +1095,10 @@ func (a *App) hdsWorkspaceBar(c *ui.Context, p *theme.Palette, sel hdsSel, selec
 	s := &a.hds
 	snap := sel.State.Snapshot
 	nowMs := c.Now().UnixMilli()
-	var laterMap map[string]int64
-	if sel.Host != nil {
-		laterMap = a.hdsLaterTabs(sel.Host.ID)
-	}
+	away := a.hdsPutAway(sel, nowMs)
 	waiting := map[string]bool{}
 	for _, pn := range snap.Panes {
-		if pn.Agent != "" && pn.AgentStatus == herdr.StatusBlocked && !pn.IsSnoozed(nowMs) && laterMap[pn.TabID] <= nowMs {
+		if pn.Agent != "" && pn.AgentStatus == herdr.StatusBlocked && !pn.IsSnoozed(nowMs) && !away(pn.TabID) {
 			if w := snap.SpaceOf(pn.WorkspaceID); w != nil {
 				waiting[w.ID] = true
 			}
@@ -1941,7 +1938,7 @@ func (a *App) hdsRowFoldable(c *ui.Context, p *theme.Palette, sel hdsSel, cv her
 		case status == herdr.StatusBlocked, status == herdr.StatusWorking, status == herdr.StatusDone:
 			acc = string(status)
 		}
-		if (acc == "later" || isDone && acc == "time") && hov && !inSplit && s.drag == nil && sel.Host != nil {
+		if (acc == "later" || isDone && (acc == "time" || acc == string(herdr.StatusBlocked))) && hov && !inSplit && s.drag == nil && sel.Host != nil {
 			dimEl(line(ui.Row(c.Key("lt-acts")).Shrink(0).AlignItems(ui.Center).Justify(ui.End).MinWidth(accW))).Children(func() {
 				lbl := i18n.T("herdr.later.backToList", "Back to list")
 				ub := ui.ButtonBase(c.Key("lt-back")).Size(22, 22).Radius(radiusMd).AlignItems(ui.Center).Justify(ui.Center).Shrink(0).Label(lbl).Tooltip(lbl)

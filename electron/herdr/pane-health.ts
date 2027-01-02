@@ -9,7 +9,7 @@
  *     To reconnect, run: codex resume <id>" above "PS ...>", Claude
  *     "claude --resume <id>", etc.) so the pane is NOT reported as "idle".
  */
-import { claudeComposer, codexComposer, piComposer, pickerOpen, waitsOnPerson } from './core-status';
+import { claudeComposer, codexBox, codexComposer, piComposer, pickerOpen, waitsOnPerson } from './core-status';
 import { inputBoxShows } from '../../shared/lib/herdr/prompt';
 import { looksLikeShellPrompt, permissionPrompt } from './prompt';
 
@@ -546,16 +546,7 @@ export function codexScreenShowsNewSession(screen: string): boolean {
     const clean = stripAnsi(screen);
     if (waitsOnPerson(clean) || pickerOpen(clean)) return false;
     const rows = clean.split(/\r?\n/).map(l => l.replace(/\s+$/, ''));
-    let composerIdx = -1;
-    for (let i = rows.length - 1; i >= 0; i--) {
-        if (!/^›(?:\s|$)/.test(rows[i])) continue;
-        let end = i + 1;
-        while (end < rows.length && rows[end] !== '') end++;
-        if (!rows.slice(end).some(l => l !== '' && !/^\s/.test(l))) {
-            composerIdx = i;
-            break;
-        }
-    }
+    const composerIdx = codexBox(rows)?.from ?? -1;
     if (composerIdx < 0) return false;
     // The banner is a row of its own: "new session" inside an answer whose
     // first row has scrolled away is not one. With no banner, only an empty

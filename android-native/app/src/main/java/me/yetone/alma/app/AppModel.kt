@@ -202,7 +202,13 @@ class AppModel private constructor(
 
     var settings by mutableStateOf(AppSettings.from(null)); private set
     var models by mutableStateOf<List<ModelInfo>>(emptyList()); private set
-    var threads by mutableStateOf<List<ChatThread>>(emptyList()); private set
+    private var threadsState by mutableStateOf<List<ChatThread>>(emptyList())
+    var threads: List<ChatThread>
+        get() = threadsState
+        private set(list) {
+            threadsState = list
+            bots.noteChats(list) // which bot each is with
+        }
     var generatingIds by mutableStateOf<Set<String>>(emptySet()); private set
     /** Alma thread IDs with an active background subagent run still streaming. */
     var subagentWorkingIds by mutableStateOf<Set<String>>(emptySet()); private set
@@ -619,6 +625,19 @@ class AppModel private constructor(
         connect()
     }
 
+    /**
+     * Names a paired computer on this phone, connected or not: several of
+     * one model all say "MacBook Pro" (GitHub: alma-releases#1165). An
+     * empty name, or its own, gives it its own name back.
+     */
+    fun rename(id: String, typed: String) {
+        val p = pairings.firstOrNull { it.id == id } ?: return
+        val alias = typed.trim().takeIf { it.isNotEmpty() && it != p.ownName }
+        PairingStore.setAlias(alias, id)
+        pairings = pairings.map { if (it.id == id) it.copy(alias = alias) else it }
+        if (pairing?.id == id) pairing = pairing?.copy(alias = alias)
+    }
+
     fun unpair() { pairing?.id?.let { forget(it) } }
 
     fun forget(id: String) {
@@ -1014,8 +1033,8 @@ class AppModel private constructor(
      *  without allocating an [AgentFleet] or merging snapshots. */
     val anyAgentBlocked: Boolean
         get() {
-            if (agents?.snapshot?.anyBlocked == true) return true
-            return peerAgents.values.any { it.available != false && it.snapshot.anyBlocked }
+            if (agents?.anyBlocked == true) return true
+            return peerAgents.values.any { it.available != false && it.anyBlocked }
         }
 
     /** The computers the agents page lists, the one on screen first: every
@@ -1796,11 +1815,13 @@ class AppModel private constructor(
 
     private fun retire(old: Pairing, into: String) {
         PairingScoped.adopt(old.id, into)
+        PairingStore.handAlias(old, into)
         PairingStore.remove(old.id)
         DeviceIdentity.forget(old.link)
         me.yetone.alma.agents.AgentCache.forPairing(old.id)?.clear()
         me.yetone.alma.chat.ThreadCache.forPairing(old.id)?.clear()
         pairings = PairingStore.loadAll()
+        pairings.firstOrNull { it.id == pairing?.id }?.let { pairing = pairing?.copy(alias = it.alias) }
     }
 
     suspend fun refreshThreads() {
@@ -3351,7 +3372,10 @@ class AppModel private constructor(
                 me.yetone.alma.chat.ToolGroupSummaryStore.applyJson(e.data["segmentKey"]?.string, e.data["summaries"])
             }
             // A run started, moved on, finished or is waiting: the chips refetch.
-            "personal_state_changed" -> personalRuns.changed(api)
+            "personal_state_changed" -> {
+                personalRuns.changed(api)
+                me.yetone.alma.personal.AlmaMain.changedElsewhere(this, e.data["mainThreadId"]?.string)
+            }
             // The topic changed: her conversation goes on in a new one.
             "personal_topic_started" -> {
                 val from = e.data["fromThreadId"]?.string

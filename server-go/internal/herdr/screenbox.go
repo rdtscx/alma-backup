@@ -58,9 +58,11 @@ func InputBoxBelow(lines []string, end int) bool { return inputBoxBelow(lines, e
 // footer of the agent's input box.
 func UnderInputBox(lines []string, h int) bool { return underInputBox(lines, h) }
 
-// agyFooter is agy's footer when it gives no keys: "? for shortcuts", or
-// "Press up to edit queued messages" while a message waits.
-var agyFooter = lazyre.New(`^(\? for shortcuts|Press up to edit queued messages)\b`)
+// agyFooter is agy's footer when it gives no keys: "? for shortcuts",
+// "Press up to edit queued messages" while a message waits, or what waits
+// for a look and the command that opens it, "1 artifact · /artifact to
+// review".
+var agyFooter = lazyre.New(`^(\? for shortcuts|[Pp]ress \S+ to edit queued messages|[0-9]+ \S+ · /[a-z]+)\b`)
 
 // InputBoxShows is prompt.ts inputBoxShows: whether the screen ends in the
 // agent's input box, its footer under it ("esc to cancel" while agy works,

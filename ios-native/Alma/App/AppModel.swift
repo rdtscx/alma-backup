@@ -162,6 +162,7 @@ final class AppModel {
             if let parent = t.leadParentId { listedLeadParents[t.id] = parent }
             if t.isGenerating { listedGenerating.insert(t.id) }
         }
+        bots.noteChats(threads)
         syncArchiveHolds()
     }
 
@@ -468,7 +469,7 @@ final class AppModel {
         // Pairings saved before one computer was known by its id.
         let folded = PairingStore.duplicates(in: pairings, active: pairing?.id)
         if !folded.isEmpty {
-            folded.forEach(PairingStore.remove)
+            PairingStore.fold(folded, in: pairings)
             pairings = PairingStore.loadAll()
         }
         pendingIntent = IntentInbox.takeEarly()
@@ -556,6 +557,18 @@ final class AppModel {
         connect()
         SystemPiP.shared.computerSwitched()
         ScreenWindow.shared.computerSwitched()
+    }
+
+    /// Names a paired computer on this phone, connected or not: several of
+    /// one model all say "MacBook Pro" (GitHub: alma-releases#1165). An
+    /// empty name, or its own, gives it its own name back.
+    func rename(_ id: String, to typed: String) {
+        guard let i = pairings.firstIndex(where: { $0.id == id }), !pairings[i].isDemo else { return }
+        let name = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+        let alias = name.isEmpty || name == pairings[i].ownName ? nil : name
+        PairingStore.setAlias(alias, for: id)
+        pairings[i].alias = alias
+        if pairing?.id == id { pairing?.alias = alias }
     }
 
     /// Forget the Mac on screen.
@@ -809,8 +822,8 @@ final class AppModel {
     /// Whether any connected computer has an agent waiting on user input,
     /// without allocating an `AgentFleet` or merging snapshots.
     var anyAgentBlocked: Bool {
-        if agents?.snapshot.anyBlocked == true { return true }
-        return peerAgents.values.contains { $0.available != false && $0.snapshot.anyBlocked }
+        if agents?.anyBlocked == true { return true }
+        return peerAgents.values.contains { $0.available != false && $0.anyBlocked }
     }
 
     /// The computers the agents page lists, the one on screen first: every
@@ -1579,11 +1592,10 @@ final class AppModel {
     private func foldSameComputers() {
         let drop = PairingStore.duplicates(in: pairings, active: pairing?.id)
         guard !drop.isEmpty else { return }
-        for id in drop {
-            Log.app.info("pairing \(id) reaches a computer already paired; folded")
-            PairingStore.remove(id)
-        }
+        for id in drop { Log.app.info("pairing \(id) reaches a computer already paired; folded") }
+        PairingStore.fold(drop, in: pairings)
         pairings = PairingStore.loadAll()
+        if let here = pairings.first(where: { $0.id == pairing?.id }) { pairing?.alias = here.alias }
         syncPeerAgents()
     }
 
@@ -2403,6 +2415,7 @@ final class AppModel {
         if case .object(let o) = threads[i].raw { next = o }
         next["metadata"] = .object(meta)
         threads[i].apply(.object(next))
+        bots.noteChat(threads[i])
     }
 
     private func applyLocalLeadStatusCascade(parentId: String, prevStatus: String, newStatus: String) {
@@ -2590,6 +2603,7 @@ final class AppModel {
         let i = threads.firstIndex { $0.id == t.id }
         let oldParent = i.flatMap { threads[$0].leadParentId }
         if let i { threads[i] = t } else { threads.insert(t, at: 0) }
+        bots.noteChat(t)
         if t.leadParentId != oldParent || t.isGenerating != listedGenerating.contains(t.id) { syncLeadParents() }
         threads.sort { $0.updatedAt > $1.updatedAt }
         if t.leadParentId != nil { pruneSuppressedLeadChildUnseen() }
@@ -3343,6 +3357,7 @@ final class AppModel {
             // the header's running-tasks list both refetch.
             personalRuns.changed(api: api)
             personalTick &+= 1
+            PersonalMain.changedElsewhere(e.data["mainThreadId"]?.string, self)
         case "personal_topic_started":
             // The topic changed: her conversation goes on in a new one.
             if let from = e.data["fromThreadId"]?.string, let to = e.data["threadId"]?.string {

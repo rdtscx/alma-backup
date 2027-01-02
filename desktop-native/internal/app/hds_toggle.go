@@ -133,8 +133,7 @@ func (a *App) hdsToggle(c *ui.Context, p *theme.Palette, top float32) {
 	waiting := 0
 	if side != hdsSideHerdr {
 		if sel := r.hdsSelected(); sel.Store != nil {
-			act := sel.Activity.State()
-			waiting = herdr.AttentionCount(sel.State.Snapshot, &act)
+			waiting = herdr.AttentionCount(&sel.State)
 		}
 	}
 	almaUnread := 0

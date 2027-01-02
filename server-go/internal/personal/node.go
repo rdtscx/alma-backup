@@ -472,6 +472,19 @@ func (h *NodeHost) feed(name string, kv ...any) {
 	}
 }
 
+// stateChangedData is what the clients are told with personal_state_changed:
+// which conversation is the main one now. A phone that shows it follows when
+// it was changed on another device (New Chat on the computer).
+func stateChangedData(snapshot *jsonx.Object) *jsonx.Object {
+	o := jsonx.NewObject()
+	if s, ok := jsonx.AsObject(snapshot.Val("settings")); ok {
+		if id := sv(s, "threadId"); id != "" {
+			o.Set("mainThreadId", id)
+		}
+	}
+	return o
+}
+
 func (h *NodeHost) StateChanged(snapshot *jsonx.Object) {
 	h.last.Store(snapshot)
 	if h.OnStateChanged != nil {
@@ -483,7 +496,7 @@ func (h *NodeHost) StateChanged(snapshot *jsonx.Object) {
 			go h.OnPendingState(snapshot)
 		}
 		if h.LocalSync != nil {
-			go h.LocalSync("personal_state_changed", jsonx.NewObject())
+			go h.LocalSync("personal_state_changed", stateChangedData(snapshot))
 		}
 		return
 	}

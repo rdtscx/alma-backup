@@ -33,8 +33,9 @@ var (
 	// ("● [22:47:17] sleep 40 running"), subagents ("● Agent(...)"),
 	// swarm status ("● Swarm(...)"), and overflow ("↓ 1 more").
 	reAgyTask = lazyre.New(`^(?:[●○◉◌•](?:\s|\[\d{1,2}:\d{2}(:\d{2})?\]\s)|[↑↓]\s+\d+\s+more\b)`)
-	// agy's footer when it gives no keys.
-	reAgyFooter = lazyre.New(`^(\? for shortcuts|Press up to edit queued messages)\b`)
+	// agy's footer when it gives no keys: "1 artifact · /artifact to review"
+	// is what waits for a look and the command that opens it.
+	reAgyFooter = lazyre.New(`^(\? for shortcuts|[Pp]ress \S+ to edit queued messages|[0-9]+ \S+ · /[a-z]+)\b`)
 	// agy's keys row under a dialog of its own: "Keyboard: ↑/↓ Navigate  enter Select  esc Close".
 	reAgyKeys = lazyre.New(`^Keyboard:\s`)
 	// agy's title over a dialog of its own: "Antigravity CLI  quota limit reached".

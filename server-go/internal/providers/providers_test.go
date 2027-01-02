@@ -514,6 +514,31 @@ func TestReasoningHints(t *testing.T) {
 	}
 }
 
+// The same table as electron/reasoning-levels.test.ts (GitHub: #1477).
+func TestVendorReasoningLevels(t *testing.T) {
+	for _, c := range [][2]string{
+		{"kimi-k3", "low high max"},
+		{"moonshotai/Kimi-K3-Turbo", "low high max"},
+		{"kimi-k3.1", "low high max"},
+		{"kimi-k3.2-flash", "low medium high xhigh max"},
+		{"kimi-k2.7-code", ""},
+		{"kimi-k2-0905-preview", ""},
+		{"glm-5.2", "high max"},
+		{"glm-5-2-260617", "high max"},
+		{"z-ai/glm-5.3-flash", "low high max"},
+		{"glm-6", "low high max"},
+		{"glm-5", ""},
+		{"glm-4-9b-chat", ""},
+	} {
+		if got := strings.Join(VendorReasoningLevels(c[0]), " "); got != c[1] {
+			t.Errorf("%s: %q, want %q", c[0], got, c[1])
+		}
+		if got := inferReasoningLevels(c[0]); len(got) != len(strings.Fields(c[1])) {
+			t.Errorf("%s is offered %v", c[0], got)
+		}
+	}
+}
+
 func TestTimeoutMessage(t *testing.T) {
 	if got := timeoutMessage(30000); got != "Request timeout: no response headers within 30s (network.timeout — Settings → Network → Request Timeout, 5–120s)" {
 		t.Error(got)

@@ -183,6 +183,7 @@ var farRules = map[string]farRule{
 	"GET /api/herdr/dirs":                             here(farNoChat),
 	"POST /api/herdr/dirs":                            here(farNoChat),
 	"GET /api/herdr/machine/list":                     here(farMachine),
+	"GET /api/herdr/files/search":                     here(farMachine), // filesearch.go lists the chat's folder there itself
 	"GET /api/herdr/machine-alma/:machine/{*path}":    here(farMachine), // farprefix.go
 	"POST /api/herdr/machine-alma/:machine/{*path}":   here(farMachine),
 	"PUT /api/herdr/machine-alma/:machine/{*path}":    here(farMachine),

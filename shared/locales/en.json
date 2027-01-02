@@ -217,6 +217,7 @@
             "loopMeta": "Every {{mins}} min · run {{count}}"
         },
         "linkMenu": {
+            "unknownAlma": "This link doesn't lead anywhere in Alma",
             "open": "Open Link",
             "openInApp": "Open in Built-in Browser",
             "openExternal": "Open in System Browser",
@@ -226,6 +227,11 @@
         "sendAfterUpload": "Sends when the upload finishes",
         "uploadFailedRetry": "Upload failed · Retry",
         "retryUpload": "Retry upload",
+        "attachFailedToast": "Couldn't attach {{name}}. Please try again.",
+        "attachTooLarge": "{{name}} is over the {{size}} limit.",
+        "attachUpdateOther": "{{name}} is over 50 MB. Update Alma on {{host}} to send larger files.",
+        "theOtherComputer": "the other computer",
+        "pasteImageUnreadable": "Couldn't read the picture on the clipboard. Save it as a file and attach that.",
         "uploadFailedToast": "Couldn't upload {{name}}. Click it to retry.",
         "uploadFailedBlocks": "An image didn't upload. Retry it or remove it, then send.",
         "find": {
@@ -350,6 +356,7 @@
             "cancelQuote": "Remove quote",
             "notePlaceholder": "Reply to this passage…"
         },
+        "replyInterrupted": "Reply interrupted",
         "responseInterrupted": "Response interrupted. The content above may be incomplete; send another message to continue.",
         "workedFor": "Worked for {{duration}}",
         "backgroundAgentsRunning_one": "{{count}} agent still running in the background · continues automatically when it finishes",
@@ -1811,6 +1818,7 @@
             "infographicEnabled": "Enable infographic visualization",
             "companionEnabled": "Companion persona",
             "sidebarAlmaCard": "Alma card at the top of the sidebar",
+            "sidebarAlmaSteady": "Keep her avatar the same size when her chat opens",
             "autoCollapseReasoning": "Fold thinking",
             "autoSettle": {
                 "title": "Mark inactive threads Done",
@@ -2112,6 +2120,7 @@
                 "connectedNow": "Connected now",
                 "lastSeen": "Last seen {{when}}",
                 "justNow": "just now",
+                "rename": "Rename phone",
                 "remove": "Remove phone",
                 "removeTitle": "Remove “{{name}}”?",
                 "removeDescription": "This phone loses access to this computer and stops getting notifications from it. To use it again, scan the pairing code on this page.",
@@ -2371,6 +2380,10 @@
             "switchSidebar": {
                 "label": "Switch sidebar",
                 "description": "Switch the sidebar between Alma and Herdr"
+            },
+            "openInbox": {
+                "label": "Open Inbox",
+                "description": "Open the inbox; press again to go back"
             },
             "toggleWhisper": {
                 "label": "Toggle voice input",
@@ -3309,14 +3322,14 @@
         },
         "chromeRelay": {
             "title": "Browser extension",
-            "regenerateConfirm": "Make a new auth token? The extension picks it up from its folder; one loaded from another folder has to be added again.",
+            "regenerateConfirm": "Make a new auth token? The extension gets it from Alma by itself; one loaded from another folder has to be added again.",
             "connected": "Connected",
             "disconnected": "Not connected",
             "authToken": "Auth token",
             "copied": "Copied",
             "copy": "Copy",
             "regenerate": "Regenerate",
-            "tokenDescription": "The extension reads it from its folder. Keep it secret.",
+            "tokenDescription": "The extension gets it from Alma by itself. Keep it secret.",
             "launchChrome": "Start",
             "launchDescription": "Works with Chromium and Chrome for Testing.",
             "launchUnsupported": "Google Chrome doesn't allow this. Add the extension with the steps above.",
@@ -3779,7 +3792,6 @@
             "msgJoinedGroup": "Bot joined group chat",
             "msgLeftGroup": "Bot left group chat",
             "errPickMember": "Pick at least one bot member",
-            "msgDeletedRoom": "Deleted room",
             "avatar": "Avatar",
             "avatarFace": "Geometric",
             "avatarEmoji": "Emoji",
@@ -4817,15 +4829,20 @@
             "unreadable": "Cannot read path: {{path}}",
             "failed": "Failed to open in Alma: {{error}}"
         },
-        "deleteConfirm": "Delete this project? Its conversations are not deleted: they are hidden with the project and come back if you add this folder as a project again. The project folder is not touched.",
+        "deleteConfirm": "Delete this project? Its conversations are not deleted: they are hidden with the project until you restore it under Archived projects. The project folder is not touched.",
         "deleteFailed": "Failed to delete project",
         "deleteKeepThreads": {
             "menu": "Delete project…",
             "title": "Delete project “{{name}}”?",
             "description": "This only removes the project from Alma. The project folder is not deleted.",
-            "descriptionWithThreads": "This only removes the project from Alma. Its {{count}} conversations are kept but hidden with it, and come back if you add this folder as a project again. The project folder is not deleted.",
+            "descriptionWithThreads": "This only removes the project from Alma. Its {{count}} conversations are kept but hidden with it; to bring them back, restore the project in Settings → Projects. The project folder is not deleted.",
             "confirm": "Delete project"
         },
+        "deleted": "Project deleted",
+        "archivedProjects": "Archived projects",
+        "archivedChats": "{{count}} conversations",
+        "restore": "Restore",
+        "alreadyAdded": "“{{name}}” is already a project",
         "deleteDefaultForbidden": "The default project cannot be deleted.",
         "noWorkspaces": "No projects yet",
         "searchProjects": "Search projects…",
@@ -5430,8 +5447,6 @@
         },
         "resizeColumn": "Drag to resize, double-click to fit",
         "railPin": "Keep toolbar open",
-        "dockPin": "Keep open in this chat",
-        "dockUnpin": "Stop keeping open",
         "railUnpin": "Auto-hide toolbar",
         "railShow": "Show toolbar",
         "showExplorer": "Show explorer",
@@ -6881,6 +6896,8 @@
                 "unsupported": "This computer isn't supported yet",
                 "needs": "Something the installer needs is missing",
                 "needsHint": "Open Details to see what, or report it and we'll help.",
+                "admin": "Herdr Core is running as administrator",
+                "adminHint": "Open a terminal as administrator, run “hc server stop”, then try again.",
                 "failed": "Something went wrong",
                 "failedHint": "Try again, or report it with the details and we'll help."
             }
@@ -7437,6 +7454,10 @@
         "lead": "Alma works in a tab group of its own and leaves your tabs alone.",
         "yourTab": "Your tab",
         "browser": "your browser",
+        "addTo": "Add to {{browser}}",
+        "storeHint": "Add Alma Browser on the page that opened",
+        "byHand": "Add by Hand",
+        "store": "Web Store",
         "step1": "Open the extensions page",
         "step1Paste": "Paste {{address}} into the address bar",
         "step2": "Turn on Developer mode, top right",
@@ -7829,6 +7850,8 @@
         "handoff": {
             "menu": "Hand off…",
             "title": "Hand off",
+            "to": "To",
+            "newChat": "New chat",
             "agent": "Agent",
             "computer": "Computer",
             "thisComputer": "This computer",
@@ -8212,6 +8235,11 @@
         "download": "Download"
     },
     "bots": {
+        "topics": {
+            "new": "New topic",
+            "hide": "Hide its topics",
+            "show": "Show its topics"
+        },
         "responding": "{{name}} is responding…",
         "thinking": "{{name}} is thinking",
         "thinkingTwo": "{{a}} and {{b}} are thinking",
@@ -8248,6 +8276,9 @@
             "pause": "Pause",
             "pausedByUser": "Paused by user",
             "pausedReason": "Paused: {{reason}}",
+            "rename": "Rename room",
+            "delete": "Delete room",
+            "deleteDesc": "The bots stop working in it. The chat and its messages stay in your chat list.",
             "hideGoal": "Hide Goal",
             "showGoal": "Show Goal"
         },

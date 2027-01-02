@@ -580,6 +580,9 @@ struct PendingPrompt: Equatable, Sendable {
         var raw: String? = nil
         /// The command is the transcript's (`aligned(with:)`), not the screen's.
         var fromCall = false
+        /// The question itself says what is asked for ("Would you like to run
+        /// the following command?"), so the command needs no heading.
+        var untitled = false
     }
 
     var question: String?
@@ -752,7 +755,7 @@ struct PendingPrompt: Equatable, Sendable {
                 }
                 context.command = command
                 context.fromCall = true
-                if context.title.isEmpty { context.title = "Bash command" }
+                if context.title.isEmpty, !context.untitled { context.title = "Bash command" }
                 if let description = call.string("description"), !description.isEmpty { context.detail = [description] }
                 out.context = context
                 break
@@ -871,7 +874,7 @@ struct PendingPrompt: Equatable, Sendable {
         return label[..<gap.lowerBound].trimmingCharacters(in: .whitespaces)
     }
 
-    private static let frame = CharacterSet(charactersIn: "│┃║ ").union(.whitespaces)
+    static let frame = CharacterSet(charactersIn: "│┃║ ").union(.whitespaces)
 
     /// The last numbered list (1, 2, …) on screen, and the line above it.
     static func parse(_ screen: String) -> PendingPrompt? {
@@ -989,6 +992,7 @@ struct PendingPrompt: Equatable, Sendable {
         } else if let i = best.options.firstIndex(where: \.selected) {
             prompt.cursor = prompt.row(ofOption: i)
         }
+        codexApproval(whole, choicesAt: off + best.start, &prompt)
         return prompt
     }
 
@@ -1123,17 +1127,18 @@ struct PendingPrompt: Equatable, Sendable {
     }
 
     /// The screen ends in the agent's input box, its footer under it ("esc
-    /// to cancel" while agy works, "? for shortcuts" when it is idle): no
-    /// dialog is up then, since one takes the input box's place. herdr calls
-    /// idle agy blocked when its last answer ends in a numbered list
-    /// (X: @Orz_C). desktop-native's herdr.InputBoxShows.
+    /// to cancel" while agy works, "? for shortcuts" when it is idle,
+    /// "1 artifact · /artifact to review" when it left one): no dialog is up
+    /// then, since one takes the input box's place. herdr calls idle agy
+    /// blocked when its last answer ends in a numbered list (X: @Orz_C).
+    /// desktop-native's herdr.InputBoxShows.
     static func inputBoxShows(_ screen: String) -> Bool {
         let lines = blankHcNotes(screen.components(separatedBy: "\n"))
         // agy's, omp's and Dim's panels stand over their input boxes.
         if agyApprovalRow(lines) != nil || ompApprovalRow(lines) != nil || dimPrompt(lines) != nil { return false }
         var h = hintRow(lines)
         if h == nil, let last = lines.lastIndex(where: { !$0.trimmingCharacters(in: frame).isEmpty }),
-           lines[last].trimmingCharacters(in: frame).prefixMatch(of: /(\? for shortcuts|Press up to edit queued messages)\b/) != nil {
+           lines[last].trimmingCharacters(in: frame).prefixMatch(of: /(\? for shortcuts|[Pp]ress \S+ to edit queued messages|[0-9]+ \S+ · \/[a-z]+)\b/) != nil {
             h = last
         }
         guard let h else { return false }
@@ -1558,16 +1563,10 @@ struct PendingPrompt: Equatable, Sendable {
         if width == 0 { width = raw.map { TerminalCells.width(of: trimRight($0)) }.max() ?? 0 }
         width -= 1
 
-        struct Row {
-            /// The row's words, frame and quote bar gone.
-            var text: String
-            /// Where its words end on screen, in cells.
-            var cells: Int
-        }
         struct Block {
             var quoted: Bool
             var indented: Bool
-            var rows: [Row]
+            var rows: [PanelRow]
         }
         var blocks: [Block] = []
         var open = false
@@ -1599,7 +1598,7 @@ struct PendingPrompt: Equatable, Sendable {
                 text.removeFirst()
                 if text.hasPrefix(" ") { text.removeFirst() }
             }
-            let row = Row(text: text, cells: TerminalCells.width(of: line) + (width - edge))
+            let row = PanelRow(text: text, cells: TerminalCells.width(of: line) + (width - edge))
             if open, let last = blocks.last, last.quoted == quoted {
                 blocks[blocks.count - 1].rows.append(row)
             } else {
@@ -1607,26 +1606,7 @@ struct PendingPrompt: Equatable, Sendable {
                 open = true
             }
         }
-        // Joins rows the terminal wrapped and keeps the line breaks the text
-        // has: a row ends where the text did when the next row's first word
-        // would have fit after it. A word too long for a row is cut at the
-        // edge (a path, a run of CJK): it goes back together without a space.
-        func unwrap(_ rows: [Row]) -> [String] {
-            var out: [String] = []
-            for (k, r) in rows.enumerated() {
-                if k > 0 {
-                    let prev = rows[k - 1]
-                    if prev.cells + 1 + firstWordCells(r.text) > width {
-                        let full = prev.cells + (r.text.first.map { TerminalCells.width(of: $0) } ?? 0) > width
-                        let sep = full && lastWordCells(prev.text) + firstWordCells(r.text) > width - 4 ? "" : " "
-                        out[out.count - 1] += sep + r.text
-                        continue
-                    }
-                }
-                out.append(r.text)
-            }
-            return out
-        }
+        func unwrap(_ rows: [PanelRow]) -> [String] { unwrapRows(rows, width: width) }
         func lines(_ b: Block) -> String { unwrap(b.rows).joined(separator: "\n") }
         func prose(_ b: Block) -> String { b.rows.map { $0.text.trimmingCharacters(in: .whitespaces) }.joined(separator: " ") }
         func rawText() -> Context? {
@@ -1668,7 +1648,36 @@ struct PendingPrompt: Equatable, Sendable {
         return context
     }
 
-    private static func trimRight(_ s: String) -> String {
+    /// A row of a panel.
+    struct PanelRow {
+        /// The row's words, frame and quote bar gone.
+        var text: String
+        /// Where its words end on screen, in cells.
+        var cells: Int
+    }
+
+    /// Joins rows the terminal wrapped and keeps the line breaks the text
+    /// has: a row ends where the text did when the next row's first word
+    /// would have fit after it. A word too long for a row is cut at the edge
+    /// (a path, a run of CJK): it goes back together without a space.
+    static func unwrapRows(_ rows: [PanelRow], width: Int) -> [String] {
+        var out: [String] = []
+        for (k, r) in rows.enumerated() {
+            if k > 0, !r.text.isEmpty {
+                let prev = rows[k - 1]
+                if prev.cells + 1 + firstWordCells(r.text) > width {
+                    let full = prev.cells + (r.text.first.map { TerminalCells.width(of: $0) } ?? 0) > width
+                    let sep = full && lastWordCells(prev.text) + firstWordCells(r.text) > width - 4 ? "" : " "
+                    out[out.count - 1] += sep + r.text
+                    continue
+                }
+            }
+            out.append(r.text)
+        }
+        return out
+    }
+
+    static func trimRight(_ s: String) -> String {
         var s = Substring(s)
         while s.last == " " { s.removeLast() }
         return String(s)
@@ -1676,12 +1685,12 @@ struct PendingPrompt: Equatable, Sendable {
 
     /// How wide `s`'s first word is, up to a space: the unit the terminal's
     /// word wrap moves to the next row (a run of CJK is one too).
-    private static func firstWordCells(_ s: String) -> Int {
+    static func firstWordCells(_ s: String) -> Int {
         s.prefix { !$0.isWhitespace }.reduce(0) { $0 + TerminalCells.width(of: $1) }
     }
 
     /// How wide `s`'s last word is.
-    private static func lastWordCells(_ s: String) -> Int {
+    static func lastWordCells(_ s: String) -> Int {
         s.reversed().prefix { !$0.isWhitespace }.reduce(0) { $0 + TerminalCells.width(of: $1) }
     }
 
